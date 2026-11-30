@@ -7,8 +7,11 @@ import com.waxew.hesabet.data.local.AccountEntity
 import com.waxew.hesabet.data.local.HesabetDatabase
 import com.waxew.hesabet.data.local.JournalEntryDao
 import com.waxew.hesabet.data.local.JournalEntryEntity
+import com.waxew.hesabet.data.local.JournalEntryPartyDao
+import com.waxew.hesabet.data.local.JournalEntryPartyEntity
 import com.waxew.hesabet.data.local.JournalLineDao
 import com.waxew.hesabet.data.local.JournalLineEntity
+import com.waxew.hesabet.data.local.PartyDao
 import com.waxew.hesabet.domain.model.FinancialEntryType
 import com.waxew.hesabet.domain.model.JournalLineDraft
 import com.waxew.hesabet.domain.validation.JournalEntryValidator
@@ -21,22 +24,19 @@ sealed interface CreateEntryResult {
 }
 
 enum class EntryCreationError {
-    INVALID_AMOUNT,
-    EMPTY_TITLE,
-    ACCOUNT_NOT_FOUND,
-    INVALID_ACCOUNT_TYPE,
-    SAME_TRANSFER_ACCOUNT,
-    SYSTEM_ACCOUNT_MISSING,
-    INVALID_JOURNAL
+    INVALID_AMOUNT, EMPTY_TITLE, ACCOUNT_NOT_FOUND, INVALID_ACCOUNT_TYPE,
+    SAME_TRANSFER_ACCOUNT, SYSTEM_ACCOUNT_MISSING, PARTY_NOT_FOUND,
+    PARTY_NOT_ALLOWED, INVALID_JOURNAL
 }
 
 class LedgerRepository(
     private val database: HesabetDatabase,
     private val accountDao: AccountDao,
     private val journalEntryDao: JournalEntryDao,
-    private val journalLineDao: JournalLineDao
+    private val journalLineDao: JournalLineDao,
+    private val partyDao: PartyDao,
+    private val journalEntryPartyDao: JournalEntryPartyDao
 ) {
-
     suspend fun ensureDefaultAccounts(bookId: String) {
         val defaults = listOf(
             defaultAccount(bookId, "1001", "صندوق نقدی", "ASSET", "DEBIT", 10),
@@ -46,10 +46,7 @@ class LedgerRepository(
             defaultAccount(bookId, "4001", "درآمد", "INCOME", "CREDIT", 50),
             defaultAccount(bookId, "5001", "هزینه", "EXPENSE", "DEBIT", 60)
         )
-
-        database.withTransaction {
-            accountDao.insertAll(defaults)
-        }
+        database.withTransaction { accountDao.insertAll(defaults) }
     }
 
     fun observeAccountBalances(bookId: String): Flow<List<AccountBalanceRow>> =
@@ -65,16 +62,23 @@ class LedgerRepository(
         amount: Long,
         primaryAccountId: String,
         secondaryAccountId: String? = null,
-        description: String = ""
+        description: String = "",
+        partyId: String? = null
     ): CreateEntryResult = database.withTransaction {
         val normalizedTitle = title.trim()
-
         if (normalizedTitle.isEmpty()) {
             return@withTransaction CreateEntryResult.Rejected(EntryCreationError.EMPTY_TITLE)
         }
-
         if (amount <= 0L) {
             return@withTransaction CreateEntryResult.Rejected(EntryCreationError.INVALID_AMOUNT)
+        }
+        if (partyId != null) {
+            if (type != FinancialEntryType.INCOME && type != FinancialEntryType.EXPENSE) {
+                return@withTransaction CreateEntryResult.Rejected(EntryCreationError.PARTY_NOT_ALLOWED)
+            }
+            if (partyDao.findById(bookId, partyId) == null) {
+                return@withTransaction CreateEntryResult.Rejected(EntryCreationError.PARTY_NOT_FOUND)
+            }
         }
 
         val primaryAccount = accountDao.findById(bookId, primaryAccountId)
@@ -92,7 +96,6 @@ class LedgerRepository(
                     JournalLineDraft(incomeAccount.accountId, 0L, amount)
                 )
             }
-
             FinancialEntryType.EXPENSE -> {
                 if (primaryAccount.typeCode != "ASSET") {
                     return@withTransaction CreateEntryResult.Rejected(EntryCreationError.INVALID_ACCOUNT_TYPE)
@@ -104,7 +107,6 @@ class LedgerRepository(
                     JournalLineDraft(primaryAccount.accountId, 0L, amount)
                 )
             }
-
             FinancialEntryType.OPENING -> {
                 if (primaryAccount.typeCode != "ASSET") {
                     return@withTransaction CreateEntryResult.Rejected(EntryCreationError.INVALID_ACCOUNT_TYPE)
@@ -116,7 +118,6 @@ class LedgerRepository(
                     JournalLineDraft(equityAccount.accountId, 0L, amount)
                 )
             }
-
             FinancialEntryType.TRANSFER -> {
                 val secondaryId = secondaryAccountId
                     ?: return@withTransaction CreateEntryResult.Rejected(EntryCreationError.ACCOUNT_NOT_FOUND)
@@ -153,7 +154,6 @@ class LedgerRepository(
             occurredAt = now,
             createdAt = now
         )
-
         journalEntryDao.insert(entry)
         journalLineDao.insertAll(
             lines.map { line ->
@@ -166,7 +166,11 @@ class LedgerRepository(
                 )
             }
         )
-
+        if (partyId != null) {
+            journalEntryPartyDao.insert(
+                JournalEntryPartyEntity(entryId = entry.entryId, partyId = partyId)
+            )
+        }
         CreateEntryResult.Created(entry)
     }
 

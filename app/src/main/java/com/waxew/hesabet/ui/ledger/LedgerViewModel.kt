@@ -15,46 +15,31 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class LedgerViewModel(
-    private val repository: LedgerRepository
-) : ViewModel() {
-
+class LedgerViewModel(private val repository: LedgerRepository) : ViewModel() {
     private val _uiState = MutableStateFlow(LedgerUiState())
     val uiState = _uiState.asStateFlow()
     private var observationJob: Job? = null
 
     fun selectBook(bookId: String) {
         if (_uiState.value.bookId == bookId && observationJob?.isActive == true) return
-
         observationJob?.cancel()
         _uiState.update {
             it.copy(bookId = bookId, isLoading = true, accounts = emptyList(), entries = emptyList())
         }
-
         observationJob = viewModelScope.launch {
             try {
                 repository.ensureDefaultAccounts(bookId)
                 combine(
                     repository.observeAccountBalances(bookId),
                     repository.observeRecentEntries(bookId)
-                ) { accounts, entries ->
-                    accounts to entries
-                }.collect { (accounts, entries) ->
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            accounts = accounts,
-                            entries = entries
-                        )
+                ) { accounts, entries -> accounts to entries }
+                    .collect { (accounts, entries) ->
+                        _uiState.update {
+                            it.copy(isLoading = false, accounts = accounts, entries = entries)
+                        }
                     }
-                }
             } catch (_: Exception) {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        message = "بارگذاری اطلاعات مالی انجام نشد."
-                    )
-                }
+                _uiState.update { it.copy(isLoading = false, message = "بارگذاری اطلاعات مالی انجام نشد.") }
             }
         }
     }
@@ -65,44 +50,33 @@ class LedgerViewModel(
         amount: Long,
         primaryAccountId: String,
         secondaryAccountId: String? = null,
-        description: String = ""
+        description: String = "",
+        partyId: String? = null
     ) {
         val bookId = _uiState.value.bookId ?: return
         if (_uiState.value.isSaving) return
-
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true) }
             try {
-                when (
-                    val result = repository.createEntry(
-                        bookId = bookId,
-                        type = type,
-                        title = title,
-                        amount = amount,
-                        primaryAccountId = primaryAccountId,
-                        secondaryAccountId = secondaryAccountId,
-                        description = description
-                    )
-                ) {
-                    is CreateEntryResult.Created -> {
-                        _uiState.update {
-                            it.copy(
-                                isSaving = false,
-                                message = "تراکنش «\${result.entry.title}» ثبت شد."
-                            )
-                        }
+                when (val result = repository.createEntry(
+                    bookId = bookId,
+                    type = type,
+                    title = title,
+                    amount = amount,
+                    primaryAccountId = primaryAccountId,
+                    secondaryAccountId = secondaryAccountId,
+                    description = description,
+                    partyId = partyId
+                )) {
+                    is CreateEntryResult.Created -> _uiState.update {
+                        it.copy(isSaving = false, message = "تراکنش " + result.entry.title + " ثبت شد.")
                     }
-
-                    is CreateEntryResult.Rejected -> {
-                        _uiState.update {
-                            it.copy(isSaving = false, message = result.reason.toPersianMessage())
-                        }
+                    is CreateEntryResult.Rejected -> _uiState.update {
+                        it.copy(isSaving = false, message = result.reason.toPersianMessage())
                     }
                 }
             } catch (_: Exception) {
-                _uiState.update {
-                    it.copy(isSaving = false, message = "ثبت تراکنش انجام نشد؛ دوباره تلاش کن.")
-                }
+                _uiState.update { it.copy(isSaving = false, message = "ثبت تراکنش انجام نشد؛ دوباره تلاش کن.") }
             }
         }
     }
@@ -111,25 +85,22 @@ class LedgerViewModel(
         _uiState.update { it.copy(message = null) }
     }
 
-    private fun EntryCreationError.toPersianMessage(): String =
-        when (this) {
-            EntryCreationError.INVALID_AMOUNT -> "مبلغ باید بیشتر از صفر باشد."
-            EntryCreationError.EMPTY_TITLE -> "عنوان تراکنش را وارد کن."
-            EntryCreationError.ACCOUNT_NOT_FOUND -> "حساب انتخاب‌شده پیدا نشد."
-            EntryCreationError.INVALID_ACCOUNT_TYPE -> "برای این عملیات باید حساب مالی معتبری انتخاب کنی."
-            EntryCreationError.SAME_TRANSFER_ACCOUNT -> "حساب مبدأ و مقصد باید متفاوت باشند."
-            EntryCreationError.SYSTEM_ACCOUNT_MISSING -> "حساب سیستمی دفتر پیدا نشد؛ برنامه را دوباره باز کن."
-            EntryCreationError.INVALID_JOURNAL -> "سند مالی توازن لازم را ندارد و ثبت نشد."
-        }
+    private fun EntryCreationError.toPersianMessage(): String = when (this) {
+        EntryCreationError.INVALID_AMOUNT -> "مبلغ باید بیشتر از صفر باشد."
+        EntryCreationError.EMPTY_TITLE -> "عنوان تراکنش را وارد کن."
+        EntryCreationError.ACCOUNT_NOT_FOUND -> "حساب انتخاب‌شده پیدا نشد."
+        EntryCreationError.INVALID_ACCOUNT_TYPE -> "برای این عملیات باید حساب مالی معتبری انتخاب کنی."
+        EntryCreationError.SAME_TRANSFER_ACCOUNT -> "حساب مبدأ و مقصد باید متفاوت باشند."
+        EntryCreationError.SYSTEM_ACCOUNT_MISSING -> "حساب سیستمی دفتر پیدا نشد؛ برنامه را دوباره باز کن."
+        EntryCreationError.PARTY_NOT_FOUND -> "طرف‌حساب انتخاب‌شده پیدا نشد."
+        EntryCreationError.PARTY_NOT_ALLOWED -> "برای انتقال و موجودی اولیه نمی‌توان طرف‌حساب ثبت کرد."
+        EntryCreationError.INVALID_JOURNAL -> "سند مالی توازن لازم را ندارد و ثبت نشد."
+    }
 
-    class Factory(
-        private val repository: LedgerRepository
-    ) : ViewModelProvider.Factory {
+    class Factory(private val repository: LedgerRepository) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            if (modelClass.isAssignableFrom(LedgerViewModel::class.java)) {
-                return LedgerViewModel(repository) as T
-            }
+            if (modelClass.isAssignableFrom(LedgerViewModel::class.java)) return LedgerViewModel(repository) as T
             throw IllegalArgumentException("مدل نمایشی ناشناخته است.")
         }
     }
