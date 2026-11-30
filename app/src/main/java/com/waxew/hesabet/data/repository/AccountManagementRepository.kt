@@ -87,6 +87,9 @@ class AccountManagementRepository(
             }
 
             if (parent != null) {
+                if (parent.isSystem) {
+                    return@withTransaction SaveAccountResult.Rejected(AccountValidationError.PARENT_CANNOT_POST)
+                }
                 if (parent.typeCode != draft.typeCode) {
                     return@withTransaction SaveAccountResult.Rejected(AccountValidationError.PARENT_TYPE_MISMATCH)
                 }
