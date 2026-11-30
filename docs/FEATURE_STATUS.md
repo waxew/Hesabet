@@ -21,6 +21,8 @@
 | خرید، فروش و فاکتور | P1 | Discovery | طرف‌حساب و حساب |
 | چندکاربره و مجوز | P1 | Discovery | دفتر، هویت و سرور برای همکاری راه‌دور |
 | Sync سروری | P1 | Discovery | API، حساب آنلاین و تعارض |
+| ورود آنلاین با Passkey | P1 برای قابلیت‌های آنلاین | Discovery / آینده | Backend سازگار و اعتبارسنجی Passkey |
+| OTP پیامکی/ایمیلی | P2، اختیاری | Deferred | تصمیم مستقل آینده و انتخاب سرویس‌دهنده ارسال؛ فعلاً زیرساخت ندارد |
 | بودجه، پروژه و گروه | P2 | Discovery | تراکنش و دفتر |
 | کالا و انبار | P2 | Discovery | خرید و فروش |
 | گزارش سفارشی | P2 | Discovery | گزارش پایه |
@@ -30,7 +32,7 @@
 | دارایی و سرمایه‌گذاری | P2 | Discovery | مدل مالی |
 
 ## وضعیت‌ها
-Discovery، Planned، In progress، Implemented، Tested، Blocked، Released.
+Discovery، Planned، In progress، Implemented، Tested، Blocked، Deferred (موکول‌شده)، Released.
 
 ## اولویت‌ها
 P0: هسته ضروری؛ P1: قابلیت مهم نسخه‌های اولیه؛ P2: توسعه‌ای/قابل تعویق.
