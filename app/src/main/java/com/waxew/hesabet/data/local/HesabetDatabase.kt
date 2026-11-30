@@ -14,9 +14,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         JournalLineEntity::class,
         PartyEntity::class,
         PartyRoleEntity::class,
-        JournalEntryPartyEntity::class
+        JournalEntryPartyEntity::class,
+        ObligationEntity::class,
+        SettlementEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = true
 )
 abstract class HesabetDatabase : RoomDatabase() {
@@ -28,6 +30,8 @@ abstract class HesabetDatabase : RoomDatabase() {
     abstract fun partyDao(): PartyDao
     abstract fun partyRoleDao(): PartyRoleDao
     abstract fun journalEntryPartyDao(): JournalEntryPartyDao
+    abstract fun obligationDao(): ObligationDao
+    abstract fun settlementDao(): SettlementDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -134,6 +138,54 @@ abstract class HesabetDatabase : RoomDatabase() {
                     )
                 """.trimIndent())
                 database.execSQL("CREATE INDEX IF NOT EXISTS index_journal_entry_parties_partyId ON journal_entry_parties(partyId)")
+            }
+        }
+
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("""
+                    CREATE TABLE IF NOT EXISTS obligations (
+                        obligationId TEXT NOT NULL,
+                        bookId TEXT NOT NULL,
+                        partyId TEXT NOT NULL,
+                        typeCode TEXT NOT NULL,
+                        title TEXT NOT NULL,
+                        description TEXT NOT NULL,
+                        originalAmount INTEGER NOT NULL,
+                        dueAt INTEGER,
+                        createdAt INTEGER NOT NULL,
+                        updatedAt INTEGER NOT NULL,
+                        isArchived INTEGER NOT NULL,
+                        PRIMARY KEY(obligationId),
+                        FOREIGN KEY(bookId) REFERENCES books(bookId)
+                            ON UPDATE NO ACTION ON DELETE CASCADE,
+                        FOREIGN KEY(partyId) REFERENCES parties(partyId)
+                            ON UPDATE NO ACTION ON DELETE RESTRICT
+                    )
+                """.trimIndent())
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_obligations_bookId ON obligations(bookId)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_obligations_partyId ON obligations(partyId)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_obligations_bookId_typeCode ON obligations(bookId, typeCode)")
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_obligations_dueAt ON obligations(dueAt)")
+
+                database.execSQL("""
+                    CREATE TABLE IF NOT EXISTS settlements (
+                        settlementId TEXT NOT NULL,
+                        obligationId TEXT NOT NULL,
+                        journalEntryId TEXT NOT NULL,
+                        amount INTEGER NOT NULL,
+                        occurredAt INTEGER NOT NULL,
+                        notes TEXT NOT NULL,
+                        createdAt INTEGER NOT NULL,
+                        PRIMARY KEY(settlementId),
+                        FOREIGN KEY(obligationId) REFERENCES obligations(obligationId)
+                            ON UPDATE NO ACTION ON DELETE RESTRICT,
+                        FOREIGN KEY(journalEntryId) REFERENCES journal_entries(entryId)
+                            ON UPDATE NO ACTION ON DELETE RESTRICT
+                    )
+                """.trimIndent())
+                database.execSQL("CREATE INDEX IF NOT EXISTS index_settlements_obligationId ON settlements(obligationId)")
+                database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_settlements_journalEntryId ON settlements(journalEntryId)")
             }
         }
     }

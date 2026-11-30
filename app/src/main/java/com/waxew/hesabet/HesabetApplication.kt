@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.waxew.hesabet.data.local.HesabetDatabase
 import com.waxew.hesabet.data.repository.BookRepository
 import com.waxew.hesabet.data.repository.LedgerRepository
+import com.waxew.hesabet.data.repository.ObligationRepository
 import com.waxew.hesabet.data.repository.PartyRepository
 
 class HesabetApplication : Application() {
@@ -16,7 +17,8 @@ class HesabetApplication : Application() {
         )
             .addMigrations(
                 HesabetDatabase.MIGRATION_1_2,
-                HesabetDatabase.MIGRATION_2_3
+                HesabetDatabase.MIGRATION_2_3,
+                HesabetDatabase.MIGRATION_3_4
             )
             .build()
     }
@@ -41,6 +43,19 @@ class HesabetApplication : Application() {
             database = database,
             partyDao = database.partyDao(),
             partyRoleDao = database.partyRoleDao()
+        )
+    }
+
+    val obligationRepository: ObligationRepository by lazy {
+        ObligationRepository(
+            database = database,
+            accountDao = database.accountDao(),
+            journalEntryDao = database.journalEntryDao(),
+            journalLineDao = database.journalLineDao(),
+            journalEntryPartyDao = database.journalEntryPartyDao(),
+            partyDao = database.partyDao(),
+            obligationDao = database.obligationDao(),
+            settlementDao = database.settlementDao()
         )
     }
 }

@@ -7,7 +7,11 @@ enum class FinancialEntryType(
     INCOME("INCOME", "دریافت / درآمد"),
     EXPENSE("EXPENSE", "پرداخت / هزینه"),
     TRANSFER("TRANSFER", "انتقال بین حساب‌ها"),
-    OPENING("OPENING", "موجودی اولیه");
+    OPENING("OPENING", "موجودی اولیه"),
+    RECEIVABLE("RECEIVABLE_CREATED", "ثبت طلب"),
+    PAYABLE("PAYABLE_CREATED", "ثبت بدهی"),
+    RECEIVABLE_SETTLEMENT("RECEIVABLE_SETTLEMENT", "وصول طلب"),
+    PAYABLE_SETTLEMENT("PAYABLE_SETTLEMENT", "پرداخت بدهی");
 
     companion object {
         fun fromCode(code: String): FinancialEntryType =

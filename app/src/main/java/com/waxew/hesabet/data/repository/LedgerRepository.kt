@@ -44,7 +44,9 @@ class LedgerRepository(
             defaultAccount(bookId, "1003", "کیف پول", "ASSET", "DEBIT", 30),
             defaultAccount(bookId, "3001", "سرمایه اولیه", "EQUITY", "CREDIT", 40),
             defaultAccount(bookId, "4001", "درآمد", "INCOME", "CREDIT", 50),
-            defaultAccount(bookId, "5001", "هزینه", "EXPENSE", "DEBIT", 60)
+            defaultAccount(bookId, "5001", "هزینه", "EXPENSE", "DEBIT", 60),
+            defaultAccount(bookId, "1101", "مطالبات از اشخاص", "ASSET", "DEBIT", 70),
+            defaultAccount(bookId, "2001", "بدهی به اشخاص", "LIABILITY", "CREDIT", 80)
         )
         database.withTransaction { accountDao.insertAll(defaults) }
     }
@@ -86,7 +88,7 @@ class LedgerRepository(
 
         val lines = when (type) {
             FinancialEntryType.INCOME -> {
-                if (primaryAccount.typeCode != "ASSET") {
+                if (!primaryAccount.isCashAccount()) {
                     return@withTransaction CreateEntryResult.Rejected(EntryCreationError.INVALID_ACCOUNT_TYPE)
                 }
                 val incomeAccount = accountDao.findByCode(bookId, "4001")
@@ -97,7 +99,7 @@ class LedgerRepository(
                 )
             }
             FinancialEntryType.EXPENSE -> {
-                if (primaryAccount.typeCode != "ASSET") {
+                if (!primaryAccount.isCashAccount()) {
                     return@withTransaction CreateEntryResult.Rejected(EntryCreationError.INVALID_ACCOUNT_TYPE)
                 }
                 val expenseAccount = accountDao.findByCode(bookId, "5001")
@@ -108,7 +110,7 @@ class LedgerRepository(
                 )
             }
             FinancialEntryType.OPENING -> {
-                if (primaryAccount.typeCode != "ASSET") {
+                if (!primaryAccount.isCashAccount()) {
                     return@withTransaction CreateEntryResult.Rejected(EntryCreationError.INVALID_ACCOUNT_TYPE)
                 }
                 val equityAccount = accountDao.findByCode(bookId, "3001")
@@ -121,7 +123,7 @@ class LedgerRepository(
             FinancialEntryType.TRANSFER -> {
                 val secondaryId = secondaryAccountId
                     ?: return@withTransaction CreateEntryResult.Rejected(EntryCreationError.ACCOUNT_NOT_FOUND)
-                if (primaryAccount.typeCode != "ASSET") {
+                if (!primaryAccount.isCashAccount()) {
                     return@withTransaction CreateEntryResult.Rejected(EntryCreationError.INVALID_ACCOUNT_TYPE)
                 }
                 if (primaryAccount.accountId == secondaryId) {
@@ -129,7 +131,7 @@ class LedgerRepository(
                 }
                 val destination = accountDao.findById(bookId, secondaryId)
                     ?: return@withTransaction CreateEntryResult.Rejected(EntryCreationError.ACCOUNT_NOT_FOUND)
-                if (destination.typeCode != "ASSET") {
+                if (!destination.isCashAccount()) {
                     return@withTransaction CreateEntryResult.Rejected(EntryCreationError.INVALID_ACCOUNT_TYPE)
                 }
                 listOf(
@@ -174,6 +176,9 @@ class LedgerRepository(
         CreateEntryResult.Created(entry)
     }
 
+    private fun AccountEntity.isCashAccount(): Boolean =
+        typeCode == "ASSET" && code in CASH_ACCOUNT_CODES
+
     private fun defaultAccount(
         bookId: String,
         code: String,
@@ -191,4 +196,8 @@ class LedgerRepository(
         sortOrder = sortOrder,
         isSystem = true
     )
+
+    companion object {
+        private val CASH_ACCOUNT_CODES = setOf("1001", "1002", "1003")
+    }
 }

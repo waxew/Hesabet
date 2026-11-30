@@ -17,8 +17,8 @@ interface PartyDao {
                 FROM party_roles pr
                 WHERE pr.partyId = p.partyId
             ), '') AS roleCodes,
-            COALESCE(SUM(CASE WHEN je.kindCode = 'INCOME' THEN je.amount ELSE 0 END), 0) AS totalReceived,
-            COALESCE(SUM(CASE WHEN je.kindCode = 'EXPENSE' THEN je.amount ELSE 0 END), 0) AS totalPaid,
+            COALESCE(SUM(CASE WHEN je.kindCode IN ('INCOME', 'RECEIVABLE_SETTLEMENT') THEN je.amount ELSE 0 END), 0) AS totalReceived,
+            COALESCE(SUM(CASE WHEN je.kindCode IN ('EXPENSE', 'PAYABLE_SETTLEMENT') THEN je.amount ELSE 0 END), 0) AS totalPaid,
             COUNT(je.entryId) AS transactionCount
         FROM parties p
         LEFT JOIN journal_entry_parties jep ON jep.partyId = p.partyId
