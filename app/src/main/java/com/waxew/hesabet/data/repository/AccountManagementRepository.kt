@@ -111,6 +111,11 @@ class AccountManagementRepository(
             if (draft.allowPosting && existingChildren > 0) {
                 return@withTransaction SaveAccountResult.Rejected(AccountValidationError.ACCOUNT_HAS_CHILDREN)
             }
+            if (existingChildren > 0 && existing != null &&
+                (existing.typeCode != draft.typeCode || existing.normalBalance != draft.normalBalance)
+            ) {
+                return@withTransaction SaveAccountResult.Rejected(AccountValidationError.ACCOUNT_HAS_CHILDREN)
+            }
 
             if (existingChildren > 0 && existing?.parentAccountId != draft.parentAccountId) {
                 return@withTransaction SaveAccountResult.Rejected(
@@ -190,7 +195,19 @@ class AccountManagementRepository(
         }
 
     suspend fun restoreAccount(bookId: String, accountId: String): Boolean =
-        accountDao.restore(bookId, accountId) > 0
+        database.withTransaction {
+            val archived = accountDao.restore(bookId, accountId) > 0
+            if (archived) {
+                val account = accountDao.findById(bookId, accountId)
+                account?.parentAccountId?.let { parentId ->
+                    val parent = accountDao.findById(bookId, parentId)
+                    if (parent != null && parent.allowPosting) {
+                        accountDao.update(parent.copy(allowPosting = false))
+                    }
+                }
+            }
+            archived
+        }
 
     private fun normalizeDigits(value: String): String = buildString {
         value.forEach { char ->

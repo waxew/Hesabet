@@ -56,7 +56,7 @@ interface AccountDao {
     @Query(
         """
         SELECT * FROM accounts
-        WHERE bookId = :bookId AND code = :code AND isArchived = 0
+        WHERE bookId = :bookId AND code = :code
         LIMIT 1
         """
     )
