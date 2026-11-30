@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: android-ci
@@ -44,6 +45,77 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon clean lintDebug testDebugUnitTest assembleDebug
+      - name: دریافت APK نسخه قبلی برای آزمون ارتقا
+        uses: actions/download-artifact@v4
+        with:
+          name: hesabet-debug-apk
+          repository: ${{ github.repository }}
+          run-id: 46411273763
+          github-token: ${{ github.token }}
+          path: old-artifact
+
+      - name: آماده‌سازی APK قدیمی
+        run: |
+          mkdir -p old-apk
+          find old-artifact -type f -name '*.apk' -exec cp {} old-apk/previous.apk \;
+          test -s old-apk/previous.apk
+
+      - name: نصب واقعی روی Android Emulator و ثبت Logcat
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            mkdir -p emulator-logs
+            adb wait-for-device
+            adb install old-apk/previous.apk | tee emulator-logs/previous-install.txt
+
+            set +e
+            adb install -r app/build/outputs/apk/debug/app-debug.apk > emulator-logs/upgrade-attempt.txt 2>&1
+            upgrade_status=$?
+            set -e
+            cat emulator-logs/upgrade-attempt.txt
+
+            if [ "$upgrade_status" -eq 0 ]; then
+              echo "Expected signature mismatch was not reproduced."
+              exit 1
+            fi
+            grep -q "INSTALL_FAILED_UPDATE_INCOMPATIBLE" emulator-logs/upgrade-attempt.txt
+
+            adb uninstall com.waxew.hesabet | tee emulator-logs/uninstall-previous.txt
+            adb install app/build/outputs/apk/debug/app-debug.apk | tee emulator-logs/fresh-install.txt
+            adb logcat -c
+            adb shell monkey -p com.waxew.hesabet 1 | tee emulator-logs/launch.txt
+
+            app_pid=""
+            for attempt in $(seq 1 20); do
+              app_pid="$(adb shell pidof com.waxew.hesabet | tr -d '\r')"
+              if [ -n "$app_pid" ]; then break; fi
+              sleep 1
+            done
+            test -n "$app_pid"
+
+            adb shell dumpsys package com.waxew.hesabet > emulator-logs/package-info.txt
+            adb logcat -d -v threadtime > emulator-logs/logcat.txt
+            if grep -q "FATAL EXCEPTION" emulator-logs/logcat.txt; then
+              echo "Application crashed after launch."
+              exit 1
+            fi
+            echo "Fresh install and first launch succeeded. PID=$app_pid"
+
+      - name: بارگذاری لاگ‌های Emulator
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hesabet-emulator-install-logs
+          path: emulator-logs/
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: بارگذاری APK آزمایشی
         if: success()
         uses: actions/upload-artifact@v4
