@@ -9,8 +9,10 @@
 - Blueprint و محدوده MVP نسخه 0.3.0 تأیید شده‌اند.
 - Mother Template بررسی شده؛ این قالب شامل قواعد و مستندات است و سورس آماده Android ندارد.
 - سورس اولیه Android و پیکربندی CI در شاخه توسعه ایجاد شده‌اند.
-- اولین اجرای GitHub Actions باید نتیجه Build، Lint و تست واحد را مشخص کند.
-- APK فقط پس از موفقیت CI به‌عنوان Artifact در دسترس خواهد بود.
+- اجرای دوم GitHub Actions با شناسه 46402344644 در تاریخ 2026-11-30 با نتیجه success پایان یافت.
+- مراحل Android SDK، Gradle، Lint، Unit Tests، assembleDebug و بارگذاری Artifact همگی موفق شدند.
+- Artifact با نام hesabet-debug-apk و حجم 10,236,428 بایت تولید شده است؛ انقضا: 2026-12-14.
+- این نتیجه موفقیت CI را تأیید می‌کند، اما هنوز جایگزین تست نصب و اجرای دستی روی گوشی و تبلت نیست.
 
 ## تصمیمات قطعی محصول
 - Hesabet خصوصی و تک‌کاربره است؛ هر نصب برای یک نفر.
@@ -38,6 +40,13 @@
 - تست واحد اعتبارسنجی نام دفتر
 - GitHub Actions برای lintDebug، testDebugUnitTest و assembleDebug
 
+## نتیجه CI نسخه Foundation
+- Run: https://github.com/waxew/Hesabet/actions/runs/46402344644
+- Commit: 27765cdc3be10f65e968078ce0d3d2b5dd082c4e
+- نتیجه: success
+- Artifact: hesabet-debug-apk
+- SHA-256: d8d4e79df4f4c1a142adca33102484bca07dd262e714966a5dfed3bd681a94bc
+
 ## موارد باقی‌مانده نسخه 0.1.0
 1. دریافت نتیجه اولین CI و رفع خطاهای احتمالی.
 2. قفل PIN، زیست‌سنجی و سیاست تلاش ناموفق.
@@ -47,4 +56,4 @@
 6. تولید و بازبینی Room Schema و Migration.
 
 ## گام بعدی
-بررسی نتیجه GitHub Actions روی شاخه feat/android-foundation؛ پس از موفقیت Build، دانلود APK آزمایشی و نصب روی دستگاه Android 11 به بالا.
+دانلود APK آزمایشی از Artifact اجرای موفق CI و نصب/اجرای آن روی Android 11 به بالا؛ سپس تکمیل PIN، زیست‌سنجی و Backup/Restore.
