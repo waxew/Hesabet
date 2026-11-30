@@ -91,7 +91,7 @@ class LedgerRepository(
 
         val lines = when (type) {
             FinancialEntryType.INCOME -> {
-                if (!primaryAccount.isCashAccount()) {
+                if (!primaryAccount.canReceiveOrPay()) {
                     return@withTransaction CreateEntryResult.Rejected(EntryCreationError.INVALID_ACCOUNT_TYPE)
                 }
                 val incomeAccount = accountDao.findByCode(bookId, "4001")
@@ -102,7 +102,7 @@ class LedgerRepository(
                 )
             }
             FinancialEntryType.EXPENSE -> {
-                if (!primaryAccount.isCashAccount()) {
+                if (!primaryAccount.canReceiveOrPay()) {
                     return@withTransaction CreateEntryResult.Rejected(EntryCreationError.INVALID_ACCOUNT_TYPE)
                 }
                 val expenseAccount = accountDao.findByCode(bookId, "5001")
@@ -113,7 +113,7 @@ class LedgerRepository(
                 )
             }
             FinancialEntryType.OPENING -> {
-                if (!primaryAccount.isCashAccount()) {
+                if (!primaryAccount.canReceiveOrPay()) {
                     return@withTransaction CreateEntryResult.Rejected(EntryCreationError.INVALID_ACCOUNT_TYPE)
                 }
                 val equityAccount = accountDao.findByCode(bookId, "3001")
@@ -126,7 +126,7 @@ class LedgerRepository(
             FinancialEntryType.TRANSFER -> {
                 val secondaryId = secondaryAccountId
                     ?: return@withTransaction CreateEntryResult.Rejected(EntryCreationError.ACCOUNT_NOT_FOUND)
-                if (!primaryAccount.isCashAccount()) {
+                if (!primaryAccount.canReceiveOrPay()) {
                     return@withTransaction CreateEntryResult.Rejected(EntryCreationError.INVALID_ACCOUNT_TYPE)
                 }
                 if (primaryAccount.accountId == secondaryId) {
@@ -134,7 +134,7 @@ class LedgerRepository(
                 }
                 val destination = accountDao.findById(bookId, secondaryId)
                     ?: return@withTransaction CreateEntryResult.Rejected(EntryCreationError.ACCOUNT_NOT_FOUND)
-                if (!destination.isCashAccount()) {
+                if (!destination.canReceiveOrPay()) {
                     return@withTransaction CreateEntryResult.Rejected(EntryCreationError.INVALID_ACCOUNT_TYPE)
                 }
                 listOf(
@@ -187,7 +187,7 @@ class LedgerRepository(
         CreateEntryResult.Created(entry)
     }
 
-    private fun AccountEntity.isCashAccount(): Boolean =
+    private fun AccountEntity.canReceiveOrPay(): Boolean =
         typeCode == "ASSET" && isCashAccount
 
     private fun defaultAccount(

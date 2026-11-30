@@ -959,6 +959,7 @@ private fun AccountEditorDialog(
                                     parentAccountId = parent.accountId
                                     typeCode = parent.typeCode
                                     normalBalance = parent.normalBalance
+                                    if (parent.typeCode != "ASSET") isCashAccount = false
                                     parentExpanded = false
                                 }
                             )
@@ -985,7 +986,10 @@ private fun AccountEditorDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(
                         checked = allowPosting,
-                        onCheckedChange = { allowPosting = it },
+                        onCheckedChange = {
+                            allowPosting = it
+                            if (!it) isCashAccount = false
+                        },
                         enabled = !hasChildren && (existing == null || existing.isSystem.not())
                     )
                     Column(Modifier.weight(1f)) {
