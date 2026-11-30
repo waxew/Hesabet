@@ -50,6 +50,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.waxew.hesabet.data.local.AccountBalanceRow
 import com.waxew.hesabet.data.local.BookEntity
 import com.waxew.hesabet.data.local.JournalEntryEntity
 import com.waxew.hesabet.data.local.PartySummaryRow
@@ -61,6 +62,8 @@ import com.waxew.hesabet.ui.theme.HesabetGreen
 import com.waxew.hesabet.ui.theme.HesabetGreenDark
 import com.waxew.hesabet.ui.theme.HesabetMint
 import com.waxew.hesabet.ui.theme.HesabetRed
+import com.waxew.hesabet.ui.obligations.ObligationViewModel
+import com.waxew.hesabet.ui.obligations.ObligationsScreen
 import java.text.DateFormat
 import java.text.NumberFormat
 import java.util.Date
@@ -70,11 +73,26 @@ import java.util.Locale
 fun PartiesScreen(
     book: BookEntity?,
     viewModel: PartyViewModel,
+    obligationViewModel: ObligationViewModel,
+    cashAccounts: List<AccountBalanceRow>,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsState()
+    var showObligations by remember { mutableStateOf(false) }
     var showEditor by remember { mutableStateOf(false) }
     var editingParty by remember { mutableStateOf<PartySummaryRow?>(null) }
+
+    if (showObligations) {
+        ObligationsScreen(
+            book = book,
+            parties = state.parties,
+            accounts = cashAccounts,
+            viewModel = obligationViewModel,
+            onBack = { showObligations = false },
+            modifier = modifier
+        )
+        return
+    }
 
     val selectedParty = state.parties.firstOrNull {
         it.party.partyId == state.selectedPartyId
@@ -105,14 +123,22 @@ fun PartiesScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Button(
-                onClick = {
-                    editingParty = null
-                    showEditor = true
-                },
-                enabled = book != null
-            ) {
-                Text("شخص جدید +")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(
+                    onClick = { showObligations = true },
+                    enabled = book != null
+                ) {
+                    Text("بدهی و طلب")
+                }
+                Button(
+                    onClick = {
+                        editingParty = null
+                        showEditor = true
+                    },
+                    enabled = book != null
+                ) {
+                    Text("شخص جدید +")
+                }
             }
         }
 

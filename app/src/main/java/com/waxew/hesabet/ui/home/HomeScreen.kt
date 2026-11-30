@@ -68,6 +68,7 @@ import com.waxew.hesabet.data.local.PartySummaryRow
 import com.waxew.hesabet.domain.model.BookType
 import com.waxew.hesabet.domain.model.FinancialEntryType
 import com.waxew.hesabet.ui.ledger.LedgerViewModel
+import com.waxew.hesabet.ui.obligations.ObligationViewModel
 import com.waxew.hesabet.ui.parties.PartiesScreen
 import com.waxew.hesabet.ui.parties.PartyViewModel
 import com.waxew.hesabet.ui.theme.HesabetGreen
@@ -95,11 +96,13 @@ private enum class MainTab(val title: String, val glyph: String) {
 fun HomeScreen(
     bookViewModel: HomeViewModel,
     ledgerViewModel: LedgerViewModel,
-    partyViewModel: PartyViewModel
+    partyViewModel: PartyViewModel,
+    obligationViewModel: ObligationViewModel
 ) {
     val bookState by bookViewModel.uiState.collectAsState()
     val ledgerState by ledgerViewModel.uiState.collectAsState()
     val partyState by partyViewModel.uiState.collectAsState()
+    val obligationState by obligationViewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     var selectedTab by remember { mutableStateOf(MainTab.HOME) }
     var entryType by remember { mutableStateOf<FinancialEntryType?>(null) }
@@ -111,6 +114,7 @@ fun HomeScreen(
         selectedBook?.let {
             ledgerViewModel.selectBook(it.bookId)
             partyViewModel.selectBook(it.bookId)
+            obligationViewModel.selectBook(it.bookId)
         }
     }
 
@@ -132,6 +136,13 @@ fun HomeScreen(
         partyState.message?.let {
             snackbarHostState.showSnackbar(it)
             partyViewModel.clearMessage()
+        }
+    }
+
+    LaunchedEffect(obligationState.message) {
+        obligationState.message?.let {
+            snackbarHostState.showSnackbar(it)
+            obligationViewModel.clearMessage()
         }
     }
 
@@ -200,6 +211,8 @@ fun HomeScreen(
             MainTab.PARTIES -> PartiesScreen(
                 book = selectedBook,
                 viewModel = partyViewModel,
+                obligationViewModel = obligationViewModel,
+                cashAccounts = ledgerState.accounts.filter { it.code in CASH_ACCOUNT_CODES },
                 modifier = Modifier.padding(contentPadding)
             )
 
