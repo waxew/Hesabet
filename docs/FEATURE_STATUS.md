@@ -6,17 +6,17 @@
 |---|---|---|---|---|
 | ساختار Native Android و Gradle Wrapper | 0.1.0 | P0 | Tested (CI پایه) | JDK 17 و AGP |
 | GitHub Actions برای Lint، تست و APK | 0.1.0 | P0 | Tested (CI پایه) | Gradle و Android SDK |
-| ساخت چند دفتر و انتخاب نوع | 0.1.0 | P0 | In progress | LocalProfile و Book |
-| رابط فارسی و RTL | 0.1.0 | P0 | In progress | Compose |
+| ساخت چند دفتر و انتخاب نوع | 0.1.0 | P0 | In progress؛ تست دستگاه باقی است | LocalProfile و Book |
+| رابط فارسی و RTL | 0.1.0 | P0 | In progress؛ تست دستگاه باقی است | Compose |
 | قفل PIN و زیست‌سنجی | 0.1.0 | P0 | Planned | Android Keystore و BiometricPrompt |
 | Backup/Restore محلی | 0.1.0 | P0 | Planned | Room و فایل نسخه‌دار |
 | حساب‌های پایه و مانده‌گیری | 0.2.0 | P0 | Tested (CI) | Account و JournalLine |
 | ثبت دریافت، پرداخت و انتقال | 0.2.0 | P0 | Tested (CI) | LedgerRepository |
 | سند دوطرفه و کنترل توازن | 0.2.0 | P0 | Tested (CI) | JournalEntry و JournalLine |
 | داشبورد و ناوبری اصلی | 0.2.0 | P0 | Tested (CI) | Book و Ledger |
-| مدیریت طرف‌حساب‌ها | 0.3.0 | P0 | In progress | Book، Party و PartyRole |
-| پرونده مالی و گردش طرف‌حساب | 0.3.0 | P0 | In progress | JournalEntryParty و Ledger |
-| اتصال طرف‌حساب به دریافت/پرداخت | 0.3.0 | P0 | In progress | LedgerRepository |
+| مدیریت طرف‌حساب‌ها | 0.3.0 | P0 | Tested (CI) | Book، Party و PartyRole |
+| پرونده مالی و گردش طرف‌حساب | 0.3.0 | P0 | Tested (CI) | JournalEntryParty و Ledger |
+| اتصال طرف‌حساب به دریافت/پرداخت | 0.3.0 | P0 | Tested (CI) | LedgerRepository |
 | کدینگ قابل ویرایش و دوره مالی | 0.3.0 | P0 | Planned | Chart of Accounts و FiscalPeriod |
 | بدهی، طلب و تسویه جزئی | 0.3.0 | P0 | Planned | Party و Ledger |
 | گزارش پایه و تراز آزمایشی | 0.3.0 | P0 | Planned | Ledger |
@@ -32,14 +32,14 @@
 
 ## وضعیت CI
 
-- CI پایه Foundation در Run 46402344644 موفق بوده است.
-- CI دفترکل و داشبورد در Run 46405910934 موفق بوده است.
-- قابلیت‌های طرف‌حساب در شاخه feat/parties-ledger ثبت شده‌اند؛ CI شاخه جدید هنوز باید اجرا و بررسی شود.
+- CI دفترکل و داشبورد: Run 46405910934 — موفق.
+- CI طرف‌حساب و نسخه 0.3.0: Run 46411273763 — موفق.
+- Lint، Unit Tests، assembleDebug و بارگذاری APK همگی موفق شدند.
 - تست نصب واقعی روی Android 11 و آزمون گوشی/تبلت هنوز انجام نشده است.
 
 ## قواعد وضعیت
 
 - In progress: کد در شاخه توسعه ثبت شده اما معیار پذیرش کامل نیست.
 - Implemented: کد قابلیت کامل شده است.
-- Tested: تست واقعی مرتبط موفق اجرا شده است.
+- Tested: تست مرتبط موفق اجرا شده است.
 - Released: Tag/Release منتشر شده است.
