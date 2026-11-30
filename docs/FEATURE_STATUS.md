@@ -14,13 +14,13 @@
 | قفل PIN و زیست‌سنجی | 0.1.0 | P0 | Planned | Android Keystore و BiometricPrompt |
 | تنظیم زمان قفل و مخفی‌سازی مبالغ | 0.1.0 | P0 | Planned | امنیت محلی و تنظیمات |
 | Backup/Restore محلی | 0.1.0 | P0 | Planned | Room، فایل نسخه‌دار و اعتبارسنجی |
-| حساب‌های پایه و مانده‌گیری | 0.2.0 | P0 | In progress | Account و JournalLine |
-| ثبت دریافت، پرداخت و انتقال | 0.2.0 | P0 | In progress | LedgerRepository |
-| ثبت موجودی اولیه | 0.2.0 | P0 | In progress | حساب سرمایه اولیه |
-| سند دوطرفه و کنترل توازن | 0.2.0 | P0 | In progress | JournalEntry و JournalLine |
-| داشبورد جدید و ناوبری اصلی | 0.2.0 | P0 | In progress | Book و Ledger State |
-| صفحه حساب‌ها و گردش پایه | 0.2.0 | P0 | In progress | AccountDao |
-| فیلتر فهرست تراکنش‌ها | 0.2.0 | P1 | In progress | JournalEntryDao |
+| حساب‌های پایه و مانده‌گیری | 0.2.0 | P0 | Tested (CI) | Account و JournalLine |
+| ثبت دریافت، پرداخت و انتقال | 0.2.0 | P0 | Tested (CI) | LedgerRepository |
+| ثبت موجودی اولیه | 0.2.0 | P0 | Tested (CI) | حساب سرمایه اولیه |
+| سند دوطرفه و کنترل توازن | 0.2.0 | P0 | Tested (CI) | JournalEntry و JournalLine |
+| داشبورد جدید و ناوبری اصلی | 0.2.0 | P0 | Tested (CI) | Book و Ledger State |
+| صفحه حساب‌ها و گردش پایه | 0.2.0 | P0 | Tested (CI) | AccountDao |
+| فیلتر فهرست تراکنش‌ها | 0.2.0 | P1 | Tested (CI) | JournalEntryDao |
 | کدینگ قابل ویرایش و دوره مالی | 0.3.0 | P0 | Planned | Chart of Accounts و FiscalPeriod |
 | طرف‌حساب | 0.3.0 | P0 | Planned | Book |
 | بدهی، طلب و تسویه جزئی | 0.3.0 | P0 | Planned | Party و Ledger |
@@ -40,8 +40,9 @@
 ## نتیجه CI
 
 - CI پایه Foundation در Run 46402344644 موفق بوده است.
-- CI تغییرات دفترکل و رابط جدید در شاخه feat/ledger-dashboard باید بررسی شود.
-- تا زمان موفقیت CI جدید، قابلیت‌های تازه در وضعیت In progress باقی می‌مانند.
+- CI تغییرات دفترکل و رابط جدید در Run 46405910934 با نتیجه success پایان یافت.
+- Lint، Unit Tests و assembleDebug موفق شدند و Artifact آزمایشی تولید شد.
+- تست نصب واقعی و بررسی رابط روی گوشی/تبلت هنوز انجام نشده است.
 - تست نصب واقعی روی Android 11 و آزمون گوشی/تبلت هنوز انجام نشده است.
 
 ## قواعد وضعیت
