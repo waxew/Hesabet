@@ -1,22 +1,27 @@
 package com.waxew.hesabet.ui.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -25,17 +30,20 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -45,189 +53,926 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.waxew.hesabet.data.local.AccountBalanceRow
 import com.waxew.hesabet.data.local.BookEntity
+import com.waxew.hesabet.data.local.JournalEntryEntity
 import com.waxew.hesabet.domain.model.BookType
+import com.waxew.hesabet.domain.model.FinancialEntryType
+import com.waxew.hesabet.ui.ledger.LedgerViewModel
+import com.waxew.hesabet.ui.theme.HesabetGreen
+import com.waxew.hesabet.ui.theme.HesabetGreenDark
+import com.waxew.hesabet.ui.theme.HesabetMint
+import com.waxew.hesabet.ui.theme.HesabetOrange
+import com.waxew.hesabet.ui.theme.HesabetRed
+import java.text.DateFormat
+import java.text.NumberFormat
+import java.util.Date
+import java.util.Locale
+
+private enum class MainTab(val title: String, val glyph: String) {
+    HOME("خانه", "⌂"),
+    ACCOUNTS("حساب‌ها", "▤"),
+    TRANSACTIONS("تراکنش‌ها", "↔"),
+    BOOKS("دفترها", "▦")
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(viewModel: HomeViewModel) {
-    val state by viewModel.uiState.collectAsState()
+fun HomeScreen(
+    bookViewModel: HomeViewModel,
+    ledgerViewModel: LedgerViewModel
+) {
+    val bookState by bookViewModel.uiState.collectAsState()
+    val ledgerState by ledgerViewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    var showCreateDialog by remember { mutableStateOf(false) }
+    var selectedTab by remember { mutableStateOf(MainTab.HOME) }
+    var entryType by remember { mutableStateOf<FinancialEntryType?>(null) }
+    var showCreateBook by remember { mutableStateOf(false) }
 
-    LaunchedEffect(state.message) {
-        state.message?.let { message ->
-            snackbarHostState.showSnackbar(message)
-            viewModel.clearMessage()
+    val selectedBook = bookState.books.firstOrNull { it.bookId == bookState.selectedBookId }
+
+    LaunchedEffect(selectedBook?.bookId) {
+        selectedBook?.let { ledgerViewModel.selectBook(it.bookId) }
+    }
+
+    LaunchedEffect(ledgerState.message) {
+        ledgerState.message?.let {
+            snackbarHostState.showSnackbar(it)
+            ledgerViewModel.clearMessage()
         }
     }
 
-    val selectedBook = state.books.firstOrNull { it.bookId == state.selectedBookId }
+    LaunchedEffect(bookState.message) {
+        bookState.message?.let {
+            snackbarHostState.showSnackbar(it)
+            bookViewModel.clearMessage()
+        }
+    }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text("حسابِت", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("دفتر مالی خصوصی شما", style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            )
-        },
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = {
+            NavigationBar(
+                containerColor = MaterialTheme.colorScheme.surface,
+                tonalElevation = 8.dp
+            ) {
+                MainTab.entries.forEach { tab ->
+                    NavigationBarItem(
+                        selected = selectedTab == tab,
+                        onClick = { selectedTab = tab },
+                        icon = {
+                            Text(
+                                text = tab.glyph,
+                                fontSize = 21.sp,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        },
+                        label = { Text(tab.title) }
+                    )
+                }
+            }
+        },
         floatingActionButton = {
-            FloatingActionButton(onClick = { showCreateDialog = true }) {
-                Text("+", fontSize = 28.sp)
+            if (selectedTab == MainTab.HOME || selectedTab == MainTab.TRANSACTIONS) {
+                FloatingActionButton(
+                    onClick = { entryType = FinancialEntryType.INCOME },
+                    containerColor = HesabetGreen,
+                    contentColor = Color.White,
+                    shape = RoundedCornerShape(18.dp)
+                ) {
+                    Text("+", fontSize = 28.sp, fontWeight = FontWeight.Light)
+                }
             }
         }
     ) { contentPadding ->
-        BoxWithConstraints(
-            modifier = Modifier.fillMaxSize().padding(contentPadding).padding(16.dp)
-        ) {
-            if (state.isLoading) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-            } else if (maxWidth >= 720.dp) {
-                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Column(Modifier.weight(0.95f).fillMaxHeight()) {
-                        SummaryCard()
-                        Spacer(Modifier.height(20.dp))
-                        Text("دفترهای من", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.height(10.dp))
-                        BookList(state.books, state.selectedBookId, viewModel::selectBook, Modifier.weight(1f))
-                    }
-                    SelectedBookPanel(selectedBook, Modifier.weight(1.05f).fillMaxHeight())
-                }
-            } else {
-                Column(Modifier.fillMaxSize()) {
-                    SummaryCard()
-                    Spacer(Modifier.height(20.dp))
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("دفترهای من", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.weight(1f))
-                        Text(state.books.size.toString(), color = MaterialTheme.colorScheme.primary)
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    BookList(state.books, state.selectedBookId, viewModel::selectBook, Modifier.weight(1f))
-                }
-            }
+        when (selectedTab) {
+            MainTab.HOME -> DashboardScreen(
+                books = bookState.books,
+                selectedBook = selectedBook,
+                ledgerState = ledgerState,
+                onSelectBook = bookViewModel::selectBook,
+                onCreateBook = { showCreateBook = true },
+                onQuickAction = { entryType = it },
+                modifier = Modifier.padding(contentPadding)
+            )
+
+            MainTab.ACCOUNTS -> AccountsScreen(
+                book = selectedBook,
+                accounts = ledgerState.accounts,
+                isLoading = ledgerState.isLoading,
+                onCreateOpening = { entryType = FinancialEntryType.OPENING },
+                modifier = Modifier.padding(contentPadding)
+            )
+
+            MainTab.TRANSACTIONS -> TransactionsScreen(
+                book = selectedBook,
+                entries = ledgerState.entries,
+                modifier = Modifier.padding(contentPadding)
+            )
+
+            MainTab.BOOKS -> BooksScreen(
+                books = bookState.books,
+                selectedBookId = bookState.selectedBookId,
+                onSelectBook = bookViewModel::selectBook,
+                onCreateBook = { showCreateBook = true },
+                modifier = Modifier.padding(contentPadding)
+            )
         }
     }
 
-    if (showCreateDialog) {
+    if (entryType != null && selectedBook != null) {
+        TransactionDialog(
+            initialType = entryType ?: FinancialEntryType.INCOME,
+            accounts = ledgerState.accounts.filter { it.typeCode == "ASSET" },
+            moneyUnit = selectedBook.baseMoneyUnit,
+            isSaving = ledgerState.isSaving,
+            onDismiss = { entryType = null },
+            onSave = { type, title, amount, primaryId, secondaryId, description ->
+                ledgerViewModel.createEntry(
+                    type = type,
+                    title = title,
+                    amount = amount,
+                    primaryAccountId = primaryId,
+                    secondaryAccountId = secondaryId,
+                    description = description
+                )
+                entryType = null
+            }
+        )
+    }
+
+    if (showCreateBook) {
         CreateBookDialog(
-            onDismiss = { showCreateDialog = false },
+            onDismiss = { showCreateBook = false },
             onCreate = { name, type, unit ->
-                viewModel.createBook(name, type, unit)
-                showCreateDialog = false
+                bookViewModel.createBook(name, type, unit)
+                showCreateBook = false
             }
         )
     }
 }
 
 @Composable
-private fun SummaryCard() {
-    Card(
-        Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-    ) {
-        Column(Modifier.padding(20.dp)) {
-            Text("فضای مالی شما", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(6.dp))
-            Text("دفترهای مالی‌ات را جداگانه بساز و مدیریت کن.", style = MaterialTheme.typography.bodyMedium)
-            Spacer(Modifier.height(12.dp))
-            Text("اطلاعات این برنامه فقط در اختیار صاحب همین نصب است.", style = MaterialTheme.typography.labelMedium)
-        }
-    }
-}
-
-@Composable
-private fun BookList(
+private fun DashboardScreen(
     books: List<BookEntity>,
-    selectedBookId: String?,
-    onBookSelected: (String) -> Unit,
+    selectedBook: BookEntity?,
+    ledgerState: com.waxew.hesabet.ui.ledger.LedgerUiState,
+    onSelectBook: (String) -> Unit,
+    onCreateBook: () -> Unit,
+    onQuickAction: (FinancialEntryType) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    if (books.isEmpty()) {
-        EmptyBooksState(modifier)
-    } else {
-        LazyColumn(
-            modifier = modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            items(books, key = { it.bookId }) { book ->
-                BookCard(book, book.bookId == selectedBookId) { onBookSelected(book.bookId) }
-            }
-        }
+    if (selectedBook == null) {
+        EmptyWorkspaceScreen(onCreateBook, modifier)
+        return
     }
-}
 
-@Composable
-private fun BookCard(book: BookEntity, isSelected: Boolean, onClick: () -> Unit) {
-    Card(
-        Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) MaterialTheme.colorScheme.secondaryContainer
-            else MaterialTheme.colorScheme.surface
-        )
+    val assetTotal = ledgerState.accounts
+        .filter { it.typeCode == "ASSET" }
+        .sumOf { it.balance }
+    val incomeTotal = ledgerState.entries
+        .filter { it.kindCode == FinancialEntryType.INCOME.code }
+        .sumOf { it.amount }
+    val expenseTotal = ledgerState.entries
+        .filter { it.kindCode == FinancialEntryType.EXPENSE.code }
+        .sumOf { it.amount }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            start = 18.dp, top = 16.dp, end = 18.dp, bottom = 24.dp
+        ),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(book.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Spacer(Modifier.height(4.dp))
-                Text(BookType.fromCode(book.typeCode).title, style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Text(if (book.baseMoneyUnit == "TOMAN") "تومان" else "ریال",
-                style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        item {
+            DashboardHeader(
+                books = books,
+                selectedBook = selectedBook,
+                onSelectBook = onSelectBook
+            )
         }
-    }
-}
-
-@Composable
-private fun SelectedBookPanel(book: BookEntity?, modifier: Modifier = Modifier) {
-    Card(modifier.fillMaxSize(), shape = RoundedCornerShape(24.dp)) {
-        if (book == null) {
-            Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                Text("هنوز دفتری ساخته نشده است.\nبرای شروع، دفتر جدید بساز.",
-                    textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        item {
+            BalanceHero(
+                balance = assetTotal,
+                moneyUnit = selectedBook.baseMoneyUnit,
+                bookType = BookType.fromCode(selectedBook.typeCode).title
+            )
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                MetricCard(
+                    title = "درآمد ثبت‌شده",
+                    amount = incomeTotal,
+                    moneyUnit = selectedBook.baseMoneyUnit,
+                    accent = HesabetGreen,
+                    modifier = Modifier.weight(1f)
+                )
+                MetricCard(
+                    title = "هزینه ثبت‌شده",
+                    amount = expenseTotal,
+                    moneyUnit = selectedBook.baseMoneyUnit,
+                    accent = HesabetRed,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+        item {
+            SectionHeading("عملیات سریع", "ثبت رویداد مالی")
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                QuickActionCard(
+                    glyph = "＋",
+                    title = "دریافت",
+                    subtitle = "درآمد و واریز",
+                    tint = HesabetMint,
+                    modifier = Modifier.weight(1f),
+                    onClick = { onQuickAction(FinancialEntryType.INCOME) }
+                )
+                QuickActionCard(
+                    glyph = "−",
+                    title = "پرداخت",
+                    subtitle = "هزینه و برداشت",
+                    tint = Color(0xFFFBE9E7),
+                    modifier = Modifier.weight(1f),
+                    onClick = { onQuickAction(FinancialEntryType.EXPENSE) }
+                )
+                QuickActionCard(
+                    glyph = "⇄",
+                    title = "انتقال",
+                    subtitle = "بین حساب‌ها",
+                    tint = Color(0xFFFFF0DC),
+                    modifier = Modifier.weight(1f),
+                    onClick = { onQuickAction(FinancialEntryType.TRANSFER) }
+                )
+            }
+        }
+        item {
+            SectionHeading("آخرین تراکنش‌ها", "آخرین ۱۰۰ رویداد دفتر")
+        }
+        if (ledgerState.isLoading) {
+            item {
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = HesabetGreen)
+                }
+            }
+        } else if (ledgerState.entries.isEmpty()) {
+            item {
+                EmptyCard(
+                    title = "هنوز تراکنشی ثبت نشده",
+                    subtitle = "با ثبت موجودی اولیه یا اولین دریافت، گردش مالی این دفتر شکل می‌گیرد."
+                )
             }
         } else {
-            Column(Modifier.padding(24.dp)) {
-                Text("دفتر انتخاب‌شده", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.height(12.dp))
-                Text(book.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(8.dp))
-                Text(BookType.fromCode(book.typeCode).description)
-                Spacer(Modifier.height(16.dp))
-                Text("واحد پایه: " + if (book.baseMoneyUnit == "TOMAN") "تومان" else "ریال")
-                Spacer(Modifier.height(24.dp))
-                Text("زیرساخت دفتر آماده است. حساب‌ها و عملیات مالی در نسخه‌های بعدی اضافه می‌شوند.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            items(ledgerState.entries.take(5), key = { it.entryId }) { entry ->
+                TransactionRow(entry, selectedBook.baseMoneyUnit)
             }
         }
     }
 }
 
 @Composable
-private fun EmptyBooksState(modifier: Modifier = Modifier) {
-    Box(Modifier.fillMaxWidth().heightIn(min = 180.dp).then(modifier), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("هنوز دفتری نداری", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text("با ساخت اولین دفتر، حساب‌وکتابت را شروع کن.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center)
+private fun DashboardHeader(
+    books: List<BookEntity>,
+    selectedBook: BookEntity,
+    onSelectBook: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                "حسابِت",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.ExtraBold,
+                color = HesabetGreenDark
+            )
+            Text(
+                "مدیریت مالی، ساده و دقیق",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = HesabetMint
+        ) {
+            Text(
+                "آفلاین و خصوصی",
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                color = HesabetGreenDark,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Box {
+            TextButton(onClick = { expanded = true }) {
+                Text("دفتر", color = HesabetGreen)
+                Text("⌄", color = HesabetGreen, fontSize = 17.sp)
+            }
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                books.forEach { book ->
+                    DropdownMenuItem(
+                        text = {
+                            Column {
+                                Text(book.name, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    BookType.fromCode(book.typeCode).title,
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                        },
+                        onClick = {
+                            onSelectBook(book.bookId)
+                            expanded = false
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BalanceHero(
+    balance: Long,
+    moneyUnit: String,
+    bookType: String
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = HesabetGreenDark),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(
+                            Color(0xFF0B4B42),
+                            Color(0xFF116B5B),
+                            Color(0xFF218675)
+                        )
+                    )
+                )
+                .padding(22.dp)
+        ) {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "موجودی حساب‌های نقدی",
+                        color = Color.White.copy(alpha = 0.86f),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Surface(
+                        color = Color.White.copy(alpha = 0.14f),
+                        shape = RoundedCornerShape(50)
+                    ) {
+                        Text(
+                            bookType,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            color = Color.White,
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    formatMoney(balance, moneyUnit),
+                    color = Color.White,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "بر اساس تراکنش‌های ثبت‌شده در این دفتر",
+                    color = Color.White.copy(alpha = 0.78f),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Spacer(Modifier.height(20.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("●", color = Color(0xFF9DE1C6), fontSize = 10.sp)
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        "اطلاعات فقط روی دستگاه شما ذخیره می‌شود",
+                        color = Color.White.copy(alpha = 0.88f),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MetricCard(
+    title: String,
+    amount: Long,
+    moneyUnit: String,
+    accent: Color,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(9.dp).clip(CircleShape).background(accent)
+                )
+                Spacer(Modifier.width(7.dp))
+                Text(
+                    title,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                formatCompactMoney(amount),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = accent,
+                maxLines = 1
+            )
+            Text(
+                moneyUnitLabel(moneyUnit),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuickActionCard(
+    glyph: String,
+    title: String,
+    subtitle: String,
+    tint: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = modifier.clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            horizontalAlignment = Alignment.Start
+        ) {
+            Box(
+                modifier = Modifier.size(38.dp).clip(RoundedCornerShape(13.dp)).background(tint),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(glyph, fontSize = 23.sp, color = HesabetGreenDark, fontWeight = FontWeight.Medium)
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun AccountsScreen(
+    book: BookEntity?,
+    accounts: List<AccountBalanceRow>,
+    isLoading: Boolean,
+    onCreateOpening: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp, 18.dp, 18.dp, 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            PageTitle(
+                title = "حساب‌های من",
+                subtitle = book?.name ?: "یک دفتر انتخاب کن"
+            )
+        }
+        item {
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = HesabetMint)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("شروع موجودی", fontWeight = FontWeight.Bold, color = HesabetGreenDark)
+                        Text(
+                            "برای هر حساب، موجودی اولیه را ثبت کن.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = HesabetGreenDark
+                        )
+                    }
+                    Button(onClick = onCreateOpening) {
+                        Text("ثبت")
+                    }
+                }
+            }
+        }
+        if (isLoading) {
+            item { LoadingCard() }
+        } else {
+            item { SectionHeading("حساب‌های نقدی", "صندوق، بانک و کیف پول") }
+            items(accounts.filter { it.typeCode == "ASSET" }, key = { it.accountId }) {
+                AccountCard(it, book?.baseMoneyUnit ?: "TOMAN")
+            }
+            item { SectionHeading("سرفصل‌های مالی", "حساب‌های درآمد، هزینه و سرمایه") }
+            items(accounts.filter { it.typeCode != "ASSET" }, key = { it.accountId }) {
+                AccountCard(it, book?.baseMoneyUnit ?: "TOMAN")
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountCard(account: AccountBalanceRow, moneyUnit: String) {
+    val icon = when (account.typeCode) {
+        "ASSET" -> "▣"
+        "INCOME" -> "↗"
+        "EXPENSE" -> "↘"
+        "EQUITY" -> "◇"
+        else -> "•"
+    }
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(19.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(HesabetMint),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(icon, color = HesabetGreenDark, fontSize = 22.sp)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(account.name, fontWeight = FontWeight.SemiBold)
+                Text(
+                    account.code + "  •  " + accountTypeTitle(account.typeCode),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    formatCompactMoney(account.balance),
+                    fontWeight = FontWeight.Bold,
+                    color = if (account.balance < 0) HesabetRed else MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    moneyUnitLabel(moneyUnit),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TransactionsScreen(
+    book: BookEntity?,
+    entries: List<JournalEntryEntity>,
+    modifier: Modifier = Modifier
+) {
+    var filter by remember { mutableStateOf("ALL") }
+    val filtered = entries.filter {
+        filter == "ALL" || it.kindCode == filter
+    }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp, 18.dp, 18.dp, 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            PageTitle(
+                "تراکنش‌ها",
+                book?.name ?: "دفتر انتخاب نشده"
+            )
+        }
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf(
+                    "ALL" to "همه",
+                    "INCOME" to "دریافت",
+                    "EXPENSE" to "پرداخت",
+                    "TRANSFER" to "انتقال",
+                    "OPENING" to "موجودی اولیه"
+                ).forEach { (code, title) ->
+                    FilterChip(
+                        selected = filter == code,
+                        onClick = { filter = code },
+                        label = { Text(title) }
+                    )
+                }
+            }
+        }
+        if (filtered.isEmpty()) {
+            item {
+                EmptyCard(
+                    title = "تراکنشی در این فهرست نیست",
+                    subtitle = "با ثبت دریافت، پرداخت یا انتقال، گردش مالی اینجا نمایش داده می‌شود."
+                )
+            }
+        } else {
+            items(filtered, key = { it.entryId }) { entry ->
+                TransactionRow(entry, book?.baseMoneyUnit ?: "TOMAN")
+            }
+        }
+    }
+}
+
+@Composable
+private fun BooksScreen(
+    books: List<BookEntity>,
+    selectedBookId: String?,
+    onSelectBook: (String) -> Unit,
+    onCreateBook: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp, 18.dp, 18.dp, 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("دفترهای مالی", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        "هر دفتر، فضای مالی مستقل خودش را دارد.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Button(onClick = onCreateBook) { Text("دفتر جدید +") }
+            }
+        }
+        if (books.isEmpty()) {
+            item {
+                EmptyCard("هنوز دفتری نساخته‌ای", "اولین دفتر مالی خودت را ایجاد کن.")
+            }
+        } else {
+            items(books, key = { it.bookId }) { book ->
+                val selected = book.bookId == selectedBookId
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable { onSelectBook(book.bookId) },
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (selected) HesabetMint else MaterialTheme.colorScheme.surface
+                    ),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(17.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            Modifier.size(46.dp).clip(RoundedCornerShape(15.dp)).background(
+                                if (selected) Color.White else HesabetMint
+                            ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(bookGlyph(book.typeCode), color = HesabetGreenDark, fontSize = 22.sp)
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(book.name, fontWeight = FontWeight.Bold)
+                            Text(
+                                BookType.fromCode(book.typeCode).title + "  •  " + moneyUnitLabel(book.baseMoneyUnit),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (selected) {
+                            Text("فعال", color = HesabetGreen, fontWeight = FontWeight.Bold)
+                        } else {
+                            Text("‹", color = HesabetGreen, fontSize = 26.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DashboardHeaderSpacer() {
+    Spacer(Modifier.height(4.dp))
+}
+
+@Composable
+private fun PageTitle(title: String, subtitle: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            title,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = HesabetGreenDark
+        )
+        Text(
+            subtitle,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun SectionHeading(title: String, subtitle: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun TransactionRow(entry: JournalEntryEntity, moneyUnit: String) {
+    val type = FinancialEntryType.fromCode(entry.kindCode)
+    val tint = when (type) {
+        FinancialEntryType.INCOME, FinancialEntryType.OPENING -> HesabetGreen
+        FinancialEntryType.EXPENSE -> HesabetRed
+        FinancialEntryType.TRANSFER -> HesabetOrange
+    }
+    val glyph = when (type) {
+        FinancialEntryType.INCOME -> "↙"
+        FinancialEntryType.EXPENSE -> "↗"
+        FinancialEntryType.TRANSFER -> "⇄"
+        FinancialEntryType.OPENING -> "＋"
+    }
+    val prefix = when (type) {
+        FinancialEntryType.INCOME, FinancialEntryType.OPENING -> "+"
+        FinancialEntryType.EXPENSE -> "−"
+        FinancialEntryType.TRANSFER -> ""
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.size(42.dp).clip(CircleShape).background(tint.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(glyph, color = tint, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(entry.title, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    type.title + "  •  " + formatDate(entry.occurredAt),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    prefix + formatCompactMoney(entry.amount),
+                    color = tint,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
+                )
+                Text(
+                    moneyUnitLabel(moneyUnit),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyWorkspaceScreen(
+    onCreateBook: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier.fillMaxSize().padding(22.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Card(
+            shape = RoundedCornerShape(28.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
+            Column(
+                Modifier.fillMaxWidth().padding(26.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    Modifier.size(72.dp).clip(RoundedCornerShape(24.dp)).background(HesabetMint),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("ح", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = HesabetGreenDark)
+                }
+                Text("به حسابِت خوش آمدی", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    "برای شروع، یک دفتر مالی بساز. اطلاعات این برنامه خصوصی و روی دستگاه خودت نگهداری می‌شود.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Button(onClick = onCreateBook, modifier = Modifier.fillMaxWidth()) {
+                    Text("ساخت اولین دفتر")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyCard(title: String, subtitle: String) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            Text("○", fontSize = 28.sp, color = HesabetGreen)
+            Text(title, fontWeight = FontWeight.Bold)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun LoadingCard() {
+    Box(Modifier.fillMaxWidth().padding(30.dp), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(color = HesabetGreen)
     }
 }
 
@@ -239,30 +984,44 @@ private fun CreateBookDialog(
     var name by remember { mutableStateOf("") }
     var selectedType by remember { mutableStateOf(BookType.PERSONAL) }
     var selectedUnit by remember { mutableStateOf("TOMAN") }
-    var typeMenuExpanded by remember { mutableStateOf(false) }
+    var typeExpanded by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("ساخت دفتر جدید", fontWeight = FontWeight.Bold) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 OutlinedTextField(
-                    value = name, onValueChange = { name = it },
+                    value = name,
+                    onValueChange = { name = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("نام دفتر") }, placeholder = { Text("مثلاً دفتر شخصی") },
+                    label = { Text("نام دفتر") },
+                    placeholder = { Text("مثلاً دفتر شخصی من") },
                     singleLine = true
                 )
                 Text("نوع دفتر", style = MaterialTheme.typography.labelLarge)
                 Box {
-                    OutlinedButton(onClick = { typeMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = { typeExpanded = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
                         Text(selectedType.title)
                     }
-                    DropdownMenu(expanded = typeMenuExpanded, onDismissRequest = { typeMenuExpanded = false }) {
+                    DropdownMenu(
+                        expanded = typeExpanded,
+                        onDismissRequest = { typeExpanded = false }
+                    ) {
                         BookType.entries.forEach { type ->
-                            DropdownMenuItem(text = { Text(type.title) }, onClick = {
-                                selectedType = type
-                                typeMenuExpanded = false
-                            })
+                            DropdownMenuItem(
+                                text = { Text(type.title) },
+                                onClick = {
+                                    selectedType = type
+                                    typeExpanded = false
+                                }
+                            )
                         }
                     }
                 }
@@ -270,17 +1029,278 @@ private fun CreateBookDialog(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(selected = selectedUnit == "TOMAN", onClick = { selectedUnit = "TOMAN" })
                     Text("تومان")
-                    Spacer(Modifier.size(16.dp))
+                    Spacer(Modifier.width(14.dp))
                     RadioButton(selected = selectedUnit == "RIAL", onClick = { selectedUnit = "RIAL" })
                     Text("ریال")
                 }
             }
         },
         confirmButton = {
-            Button(onClick = { onCreate(name, selectedType, selectedUnit) }, enabled = name.isNotBlank()) {
-                Text("ایجاد دفتر")
+            Button(
+                onClick = { onCreate(name, selectedType, selectedUnit) },
+                enabled = name.isNotBlank()
+            ) { Text("ایجاد دفتر") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("انصراف") }
+        }
+    )
+}
+
+@Composable
+private fun TransactionDialog(
+    initialType: FinancialEntryType,
+    accounts: List<AccountBalanceRow>,
+    moneyUnit: String,
+    isSaving: Boolean,
+    onDismiss: () -> Unit,
+    onSave: (
+        FinancialEntryType,
+        String,
+        Long,
+        String,
+        String?,
+        String
+    ) -> Unit
+) {
+    var type by remember { mutableStateOf(initialType) }
+    var title by remember { mutableStateOf("") }
+    var amountText by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf("") }
+    var primaryAccountId by remember { mutableStateOf(accounts.firstOrNull()?.accountId.orEmpty()) }
+    var secondaryAccountId by remember {
+        mutableStateOf(accounts.getOrNull(1)?.accountId ?: accounts.firstOrNull()?.accountId.orEmpty())
+    }
+
+    val parsedAmount = parseAmount(amountText)
+    val needsTwoAccounts = type == FinancialEntryType.TRANSFER
+    val canSave = title.isNotBlank() &&
+        parsedAmount != null &&
+        parsedAmount > 0L &&
+        primaryAccountId.isNotBlank() &&
+        (!needsTwoAccounts || secondaryAccountId.isNotBlank() && secondaryAccountId != primaryAccountId)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("ثبت تراکنش", fontWeight = FontWeight.Bold)
+                Text(
+                    "ثبت مستقیم و آفلاین در دفتر انتخاب‌شده",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         },
-        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("انصراف") } }
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 520.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    listOf(
+                        FinancialEntryType.INCOME,
+                        FinancialEntryType.EXPENSE,
+                        FinancialEntryType.TRANSFER,
+                        FinancialEntryType.OPENING
+                    ).forEach { item ->
+                        FilterChip(
+                            selected = type == item,
+                            onClick = { type = item },
+                            label = {
+                                Text(
+                                    when (item) {
+                                        FinancialEntryType.INCOME -> "دریافت"
+                                        FinancialEntryType.EXPENSE -> "پرداخت"
+                                        FinancialEntryType.TRANSFER -> "انتقال"
+                                        FinancialEntryType.OPENING -> "موجودی اولیه"
+                                    }
+                                )
+                            }
+                        )
+                    }
+                }
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("عنوان") },
+                    placeholder = {
+                        Text(
+                            when (type) {
+                                FinancialEntryType.INCOME -> "مثلاً دریافت وجه از مشتری"
+                                FinancialEntryType.EXPENSE -> "مثلاً خرید لوازم"
+                                FinancialEntryType.TRANSFER -> "مثلاً انتقال به بانک"
+                                FinancialEntryType.OPENING -> "مثلاً موجودی ابتدای کار"
+                            }
+                        )
+                    },
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = amountText,
+                    onValueChange = { amountText = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("مبلغ (" + moneyUnitLabel(moneyUnit) + ")") },
+                    placeholder = { Text("۰") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    supportingText = { Text("مبلغ را بدون اعشار وارد کن.") }
+                )
+                AccountSelector(
+                    label = if (type == FinancialEntryType.EXPENSE) "برداشت از حساب" else if (type == FinancialEntryType.TRANSFER) "از حساب مبدأ" else "حساب مقصد",
+                    accounts = accounts,
+                    selectedId = primaryAccountId,
+                    onSelect = { primaryAccountId = it }
+                )
+                if (needsTwoAccounts) {
+                    AccountSelector(
+                        label = "به حساب مقصد",
+                        accounts = accounts,
+                        selectedId = secondaryAccountId,
+                        onSelect = { secondaryAccountId = it }
+                    )
+                }
+                OutlinedTextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("توضیحات (اختیاری)") },
+                    minLines = 2,
+                    maxLines = 3
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    onSave(
+                        type,
+                        title,
+                        parsedAmount ?: 0L,
+                        primaryAccountId,
+                        if (needsTwoAccounts) secondaryAccountId else null,
+                        description
+                    )
+                },
+                enabled = canSave && !isSaving
+            ) {
+                if (isSaving) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = Color.White
+                    )
+                } else {
+                    Text("ثبت تراکنش")
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !isSaving) { Text("انصراف") }
+        }
     )
+}
+
+@Composable
+private fun AccountSelector(
+    label: String,
+    accounts: List<AccountBalanceRow>,
+    selectedId: String,
+    onSelect: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val selected = accounts.firstOrNull { it.accountId == selectedId }
+
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(label, style = MaterialTheme.typography.labelLarge)
+        Box {
+            OutlinedButton(
+                onClick = { expanded = true },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = accounts.isNotEmpty()
+            ) {
+                Text(
+                    selected?.name ?: "حسابی وجود ندارد",
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text("⌄")
+            }
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                accounts.forEach { account ->
+                    DropdownMenuItem(
+                        text = {
+                            Column {
+                                Text(account.name, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    formatCompactMoney(account.balance),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                        },
+                        onClick = {
+                            onSelect(account.accountId)
+                            expanded = false
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun formatMoney(amount: Long, moneyUnit: String): String =
+    formatCompactMoney(amount) + " " + moneyUnitLabel(moneyUnit)
+
+private fun formatCompactMoney(amount: Long): String =
+    NumberFormat.getIntegerInstance(Locale("fa", "IR")).format(amount)
+
+private fun moneyUnitLabel(moneyUnit: String): String =
+    if (moneyUnit == "RIAL") "ریال" else "تومان"
+
+private fun formatDate(timestamp: Long): String =
+    DateFormat.getDateInstance(DateFormat.MEDIUM, Locale("fa", "IR")).format(Date(timestamp))
+
+private fun accountTypeTitle(typeCode: String): String =
+    when (typeCode) {
+        "ASSET" -> "دارایی"
+        "LIABILITY" -> "بدهی"
+        "EQUITY" -> "سرمایه"
+        "INCOME" -> "درآمد"
+        "EXPENSE" -> "هزینه"
+        else -> "سایر"
+    }
+
+private fun bookGlyph(typeCode: String): String =
+    when (typeCode) {
+        "PERSONAL" -> "◈"
+        "FAMILY" -> "⌂"
+        "STORE" -> "▣"
+        "BUSINESS" -> "▤"
+        else -> "▦"
+    }
+
+private fun parseAmount(value: String): Long? {
+    val normalized = buildString {
+        value.forEach { char ->
+            when (char) {
+                in '۰'..'۹' -> append(('0'.code + (char.code - '۰'.code)).toChar())
+                in '٠'..'٩' -> append(('0'.code + (char.code - '٠'.code)).toChar())
+                '٬', ',', ' ' -> Unit
+                else -> append(char)
+            }
+        }
+    }
+    return normalized.toLongOrNull()
 }
