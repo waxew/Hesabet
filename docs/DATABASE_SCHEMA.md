@@ -1,56 +1,56 @@
 # طرح پایگاه داده
 
-> پیاده‌سازی محلی با Room انجام می‌شود. نسخه ۳ شامل پروفایل، دفتر، حساب، سند حسابداری و طرف‌حساب است.
+> دیتابیس محلی Room است. نسخه ۴ شامل دفتر، دفترکل، طرف‌حساب، تعهد مالی و تسویه است.
 
-## اصول
+## جداول اصلی
 
-- داده مالی به دفتر مربوط باشد.
-- شناسه پایدار و یکتا برای توسعه Sync آینده.
-- مبلغ با عدد صحیح Long و واحد پایه دفتر ذخیره شود؛ Float/Double برای پول ممنوع.
-- تومان و ریال بدون تبدیل صریح با هم جمع نشوند.
-- زمان فنی و زمان وقوع رویداد مالی تفکیک شوند.
-- Migration نسخه‌دار و آزموده باشد.
-- داده هر دفتر از دفترهای دیگر همان کاربر جدا بماند.
-
-## جداول موجود
-
-### local_profiles
-profileKey، profileId و createdAt.
-
-### books
-bookId، ownerProfileId، name، typeCode، baseMoneyUnit، createdAt، updatedAt و isArchived.
+### local_profiles و books
+پروفایل یکتای نصب و دفترهای مستقل متعلق به همان پروفایل.
 
 ### accounts
-accountId، bookId، code، name، typeCode، normalBalance، sortOrder، isSystem و isArchived.
+کد حساب، عنوان، نوع، ماهیت بدهکار/بستانکار و دفتر مالک.
 
-### journal_entries
-entryId، bookId، title، description، kindCode، amount، occurredAt و createdAt.
+### journal_entries و journal_lines
+سند مالی و ردیف‌های بدهکار/بستانکار؛ منبع حقیقت مانده حساب.
 
-### journal_lines
-lineId، entryId، accountId، debitAmount و creditAmount.
-
-### parties
-partyId، bookId، displayName، kindCode، phone، alternatePhone، email، address، nationalId، companyRegistrationNumber، notes، createdAt، updatedAt و isArchived.
-
-### party_roles
-جدول واسط نقش‌های هر طرف‌حساب؛ کلید مرکب partyId + roleCode از نقش تکراری جلوگیری می‌کند. نقش‌ها شامل مشتری، تأمین‌کننده، شریک، همکار و سایر هستند.
+### parties و party_roles
+اطلاعات اشخاص/شرکت‌ها و نقش‌های هر طرف‌حساب.
 
 ### journal_entry_parties
-- entryId: سند مالی مرتبط؛ کلید اصلی جدول.
-- partyId: طرف‌حساب مرتبط.
-- هر سند در نسخه فعلی حداکثر به یک طرف‌حساب متصل می‌شود.
-- اتصال اختیاری است؛ اسناد قبلی بدون طرف‌حساب باقی می‌مانند.
+اتصال اختیاری هر سند به حداکثر یک طرف‌حساب.
+
+### obligations
+- obligationId، bookId، partyId.
+- typeCode: RECEIVABLE یا PAYABLE.
+- title، description، originalAmount.
+- dueAt: سررسید اختیاری.
+- createdAt، updatedAt و isArchived.
+- مانده از originalAmount منهای مجموع Settlementها محاسبه می‌شود؛ مانده به‌صورت مستقل و قابل ناسازگاری ذخیره نمی‌شود.
+
+### settlements
+- settlementId، obligationId و journalEntryId.
+- amount، occurredAt، notes و createdAt.
+- هر تسویه به یک سند دفترکل متصل است.
+- قید یکتایی journalEntryId از اتصال چند Settlement به یک سند جلوگیری می‌کند.
+
+## حساب‌های کنترلی
+
+| کد | عنوان | نوع | ماهیت |
+|---|---|---|---|
+| 1101 | مطالبات از اشخاص | ASSET | DEBIT |
+| 2001 | بدهی به اشخاص | LIABILITY | CREDIT |
+
+## قواعد مالکیت و ارتباط
+
+- هر Obligation متعلق به یک Book و یک Party همان Book است.
+- هر Settlement به یک Obligation و یک JournalEntry متصل است.
+- حذف فیزیکی تعهد و تسویه در UI ارائه نمی‌شود؛ بایگانی نرم است.
+- داده‌های دفترهای دیگر نباید در Queryها یا عملیات نوشتن قابل دسترسی باشند.
 
 ## Migration
 
 - نسخه ۱: LocalProfile و Book.
 - نسخه ۲: Account، JournalEntry و JournalLine.
 - نسخه ۳: Party، PartyRole و JournalEntryParty.
-- Migration 2 به 3 داده‌های موجود را حذف یا بازنویسی نمی‌کند.
-
-## قواعد مالکیت
-
-- Party هنگام ثبت تراکنش باید متعلق به همان Book باشد.
-- Repository پیش از ایجاد پیوند، تعلق Party به دفتر را کنترل می‌کند.
-- بایگانی Party اطلاعات و گردش قبلی را حذف نمی‌کند.
-- اسناد و ردیف‌های دفتر کل منبع حقیقت محاسبه مانده حساب هستند.
+- نسخه ۴: Obligation و Settlement.
+- Migration 3 به 4 جدول‌ها و Indexهای جدید را ایجاد می‌کند و داده قبلی را حذف نمی‌کند.

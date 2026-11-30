@@ -1,25 +1,22 @@
 # وضعیت قابلیت‌ها
 
-> ساخت APK به‌تنهایی به معنی تکمیل و انتشار محصول نیست.
+> وضعیت واقعی کد و تست‌ها باید جدا از هم گزارش شود. Build موفق به‌تنهایی به معنی تست نصب واقعی نیست.
 
 | قابلیت | نسخه | اولویت | وضعیت | وابستگی |
 |---|---|---|---|---|
-| ساختار Native Android و Gradle Wrapper | 0.1.0 | P0 | Tested (CI پایه) | JDK 17 و AGP |
-| GitHub Actions برای Lint، تست و APK | 0.1.0 | P0 | Tested (CI پایه) | Gradle و Android SDK |
-| ساخت چند دفتر و انتخاب نوع | 0.1.0 | P0 | In progress؛ تست دستگاه باقی است | LocalProfile و Book |
-| رابط فارسی و RTL | 0.1.0 | P0 | In progress؛ تست دستگاه باقی است | Compose |
-| قفل PIN و زیست‌سنجی | 0.1.0 | P0 | Planned | Android Keystore و BiometricPrompt |
+| ساختار Native Android و چند دفتر | 0.1.0 | P0 | In progress؛ تست دستگاه باقی است | Room و Book |
+| قفل PIN و زیست‌سنجی | 0.1.0 | P0 | Planned | Android Keystore |
 | Backup/Restore محلی | 0.1.0 | P0 | Planned | Room و فایل نسخه‌دار |
 | حساب‌های پایه و مانده‌گیری | 0.2.0 | P0 | Tested (CI) | Account و JournalLine |
-| ثبت دریافت، پرداخت و انتقال | 0.2.0 | P0 | Tested (CI) | LedgerRepository |
-| سند دوطرفه و کنترل توازن | 0.2.0 | P0 | Tested (CI) | JournalEntry و JournalLine |
-| داشبورد و ناوبری اصلی | 0.2.0 | P0 | Tested (CI) | Book و Ledger |
-| مدیریت طرف‌حساب‌ها | 0.3.0 | P0 | Tested (CI) | Book، Party و PartyRole |
-| پرونده مالی و گردش طرف‌حساب | 0.3.0 | P0 | Tested (CI) | JournalEntryParty و Ledger |
-| اتصال طرف‌حساب به دریافت/پرداخت | 0.3.0 | P0 | Tested (CI) | LedgerRepository |
-| کدینگ قابل ویرایش و دوره مالی | 0.3.0 | P0 | Planned | Chart of Accounts و FiscalPeriod |
-| بدهی، طلب و تسویه جزئی | 0.3.0 | P0 | Planned | Party و Ledger |
+| دریافت، پرداخت و انتقال | 0.2.0 | P0 | Tested (CI) | LedgerRepository |
+| داشبورد و صفحات مالی پایه | 0.2.0 | P0 | Tested (CI) | Book و Ledger |
+| مدیریت طرف‌حساب و پرونده مالی | 0.3.0 | P0 | Tested (CI) | Party و JournalEntryParty |
+| اتصال شخص به دریافت/پرداخت | 0.3.0 | P0 | Tested (CI) | LedgerRepository |
+| ثبت طلب و بدهی با سررسید | 0.3.0 | P0 | In progress | Party، Account و Obligation |
+| تسویه کامل و جزئی | 0.3.0 | P0 | In progress | Settlement و JournalEntry |
+| کنترل مانده و جلوگیری از تسویه بیش از بدهی | 0.3.0 | P0 | In progress | ObligationRepository |
 | گزارش پایه و تراز آزمایشی | 0.3.0 | P0 | Planned | Ledger |
+| کدینگ قابل ویرایش و دوره مالی | 0.3.0 | P0 | Planned | Chart of Accounts و FiscalPeriod |
 | چک و راس‌گیری | 0.4.0 | P1 | Planned | Accounts و Parties |
 | تقویم و یادآور | 0.4.0 | P1 | Planned | Dates و WorkManager |
 | وام و اقساط | 0.5.0 | P1 | Planned | Ledger و Reminder |
@@ -30,16 +27,9 @@
 | OCR، ثبت سریع، دستیار و ویجت | 0.8.0 | P2 | Planned | Data و Android |
 | حساب آنلاین و Sync شخصی | 0.9.0 یا بعدتر | P2 | Deferred | Backend و Passkey |
 
-## وضعیت CI
+## CI
 
 - CI دفترکل و داشبورد: Run 46405910934 — موفق.
-- CI طرف‌حساب و نسخه 0.3.0: Run 46411273763 — موفق.
-- Lint، Unit Tests، assembleDebug و بارگذاری APK همگی موفق شدند.
+- CI طرف‌حساب: Run 46411273763 — موفق.
+- CI طلب/بدهی در شاخه feat/receivables-payables باید اجرا و بررسی شود.
 - تست نصب واقعی روی Android 11 و آزمون گوشی/تبلت هنوز انجام نشده است.
-
-## قواعد وضعیت
-
-- In progress: کد در شاخه توسعه ثبت شده اما معیار پذیرش کامل نیست.
-- Implemented: کد قابلیت کامل شده است.
-- Tested: تست مرتبط موفق اجرا شده است.
-- Released: Tag/Release منتشر شده است.

@@ -2,23 +2,20 @@
 
 | قابلیت | وابسته به | داده/قرارداد مشترک | اثر تغییر |
 |---|---|---|---|
-| داشبورد | Book، Ledger، Account و JournalEntry | مانده و خلاصه دفتر | تغییر مانده روی کارت موجودی و گزارش اثر دارد |
-| دفترها | LocalProfile خصوصی | Book ID و Local Owner | هر کاربر چند دفتر مستقل دارد |
-| حساب‌ها | Book و JournalLine | Account ID، ماهیت و کد حساب | تغییر ماهیت روی مانده و گزارش اثر دارد |
-| سند | Account و JournalEntry/Line | توازن بدهکار/بستانکار | سند نامتوازن نباید ثبت شود |
-| طرف‌حساب | Book و PartyRole | Party ID و نقش‌ها | داده هر دفتر مستقل است |
-| پرونده طرف‌حساب | Party، JournalEntryParty و Ledger | Party ID و گردش مالی | تراکنش‌های مرتبط در پرونده شخص نمایش داده می‌شوند |
-| دریافت/پرداخت | حساب دارایی، حساب درآمد/هزینه و Party اختیاری | JournalEntry و JournalEntryParty | اتصال شخص در همان تراکنش اتمیک ذخیره می‌شود |
-| انتقال | دو حساب دارایی | JournalEntry و دو JournalLine | طرف‌حساب در نسخه فعلی برای انتقال مجاز نیست |
-| طلب/بدهی آینده | Party، Account و Settlement | Receivable/Payable | باید به سند دفتر کل متصل شود |
+| داشبورد | Book، Ledger و حساب‌های نقدی | Cash Balance | مطالبات نباید به‌عنوان موجودی نقدی نمایش داده شوند |
+| طرف‌حساب | Book و PartyRole | Party ID | هر طرف‌حساب متعلق به یک دفتر است |
+| دریافت/پرداخت نقدی | حساب نقدی، Ledger و Party اختیاری | JournalEntry/Line و JournalEntryParty | خلاصه دریافتی/پرداختی شخص به‌روز می‌شود |
+| طلب/بدهی | Party، حساب کنترلی و Ledger | Obligation ID | ایجاد تعهد نقدینگی را تغییر نمی‌دهد |
+| تسویه | Obligation، حساب نقدی و JournalEntry | Settlement ID | مانده تعهد و موجودی نقدی هم‌زمان تغییر می‌کند |
 | چک آینده | Party، Account و سررسید | Cheque ID | وصول/برگشت اثر مالی دارد |
-| گزارش | Ledger و JournalLine | Query Contract | باید با دفتر کل تطبیق داشته باشد |
+| گزارش | Ledger، Obligation و Settlement | Query Contract | مانده‌ها باید با دفتر کل تطبیق داشته باشند |
 | Backup | DB، فایل و Schema | Backup Manifest | تغییر Schema روی Restore اثر دارد |
 
 ## قواعد
 
 - UI مستقیماً به UI صفحه دیگر یا دیتابیس وابسته نشود.
 - داده مشترک از Repository/Use Case دریافت شود.
-- تغییر مدل مالی اثر بر Ledger، مانده، گزارش و Backup را بررسی کند.
+- مانده نقدی از حساب‌های 1001 تا 1003 محاسبه شود؛ مطالبات و بدهی‌ها در بخش جداگانه نمایش داده شوند.
+- هر Settlement باید یک سند دفترکل متناظر داشته باشد.
+- ثبت تعهد و تسویه باید اتمیک باشند.
 - جداسازی دفترها در تمام Queryها رعایت شود.
-- تغییر Schema نیازمند بررسی Migration و Restore است.
