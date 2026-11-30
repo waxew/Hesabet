@@ -1,61 +1,76 @@
 # طرح پایگاه داده
 
-> مدل مفهومی اولیه است و Schema نهایی پس از Discovery و تأیید Blueprint طراحی می‌شود.
+> پیاده‌سازی محلی فعلی با Room انجام می‌شود. Schema نسخه ۲ شامل پروفایل، دفتر، حساب و سند حسابداری است. موجودیت‌های آینده هنوز پیاده‌سازی نشده‌اند.
 
 ## اصول
-- داده مالی به دفتر مربوط باشد، مگر داده صریحاً سراسری.
-- شناسه پایدار و یکتا برای Sync آینده.
-- مبلغ با نوع عددی دقیق و Currency Code ذخیره شود؛ Float/Double ممنوع.
-- تومان و ریال بدون واحد مبنا و تبدیل صریح با هم جمع نشوند.
-- زمان فنی و تاریخ رویداد مالی تفکیک شوند.
-- تاریخ شمسی قالب نمایش/ورود است؛ ذخیره‌سازی مستقل از قالب نمایشی باشد.
-- داده قطعی بدون سابقه حذف یا بازنویسی نشود.
+
+- داده مالی به دفتر مربوط باشد.
+- شناسه پایدار و یکتا برای توسعه Sync آینده.
+- مبلغ با عدد صحیح Long و واحد پایه دفتر ذخیره شود؛ Float/Double برای پول ممنوع.
+- تومان و ریال بدون تبدیل صریح با هم جمع نشوند.
+- زمان فنی و زمان وقوع رویداد مالی تفکیک شوند.
 - Migration نسخه‌دار و آزموده باشد.
+- داده هر دفتر از دفترهای دیگر همان کاربر جدا بماند.
 
-## موجودیت‌های مفهومی
+## جداول پیاده‌سازی‌شده
 
-### هویت و دفتر
-- LocalProfile: تنها پروفایل محلی هر نصب برنامه؛ مستقل از حساب آنلاین و مالک چند دفتر محلی.
-- UserAccount: حساب آنلاین اختیاری همان کاربر برای Sync/Backup شخصی.
-- Book: دفتر مالی خصوصی متعلق به همان LocalProfile.
-- Device: دستگاه‌های متعلق به همان کاربر و وضعیت همگام‌سازی شخصی.
+### local_profiles
+- profileKey: کلید ثابت پروفایل یکتای نصب.
+- profileId: شناسه UUID پروفایل محلی.
+- createdAt: زمان ایجاد.
 
-### حسابداری
-FiscalPeriod، Account، JournalEntry، JournalLine، AccountingDimension.
+### books
+- bookId: شناسه دفتر.
+- ownerProfileId: مالک محلی دفتر.
+- name، typeCode، baseMoneyUnit.
+- createdAt، updatedAt و isArchived.
 
-### مدیریت مالی
-FinancialAccount، Transaction، Transfer، Category، Currency، ExchangeRate.
+### accounts
+- accountId، bookId، code و name.
+- typeCode: ASSET، LIABILITY، EQUITY، INCOME یا EXPENSE.
+- normalBalance: DEBIT یا CREDIT.
+- sortOrder، isSystem و isArchived.
+- قید یکتایی code در هر Book.
 
-### اشخاص و تعهدات
-Party، Receivable، Payable، Settlement، Cheque، Loan، InstallmentPlan، Installment.
+### journal_entries
+- entryId، bookId، title، description.
+- kindCode: INCOME، EXPENSE، TRANSFER یا OPENING.
+- amount: عدد صحیح Long در واحد پایه دفتر.
+- occurredAt و createdAt.
 
-### تجارت
-Invoice، InvoiceLine، Product، Service، Inventory، InventoryMovement، Project.
+### journal_lines
+- lineId، entryId و accountId.
+- debitAmount و creditAmount به‌صورت Long غیرمنفی.
+- هر ردیف فقط یکی از دو سمت بدهکار یا بستانکار را مقداردهی می‌کند.
 
-### زیرساخت
-Attachment، Reminder، RecurringRule، AuditEvent، SyncOutbox، SyncCursor/Revision، BackupManifest.
+## حساب‌های سیستمی اولیه هر دفتر
 
-## روابط و مالکیت
-- هر Book چند Account، Party و JournalEntry دارد.
-- دفتر محلی باید بدون UserAccount قابل ایجاد و استفاده باشد.
-- در هر نصب برنامه فقط یک LocalProfile وجود دارد و همان پروفایل می‌تواند مالک چند Book محلی باشد.
-- UserAccount در آینده فقط برای پشتیبان‌گیری یا همگام‌سازی دفترهای همان کاربر بین دستگاه‌های متعلق به او استفاده می‌شود؛ دسترسی کاربر دیگری مدل نمی‌شود.
-- هر JournalEntry متعلق به یک Book و دوره مالی است و چند JournalLine دارد.
+| کد | عنوان | نوع | ماهیت |
+|---|---|---|---|
+| 1001 | صندوق نقدی | ASSET | DEBIT |
+| 1002 | حساب بانکی | ASSET | DEBIT |
+| 1003 | کیف پول | ASSET | DEBIT |
+| 3001 | سرمایه اولیه | EQUITY | CREDIT |
+| 4001 | درآمد | INCOME | CREDIT |
+| 5001 | هزینه | EXPENSE | DEBIT |
+
+این حساب‌ها در اولین انتخاب دفتر به‌صورت Idempotent ایجاد می‌شوند.
+
+## قواعد ارتباطی
+
+- هر Book چند Account و JournalEntry دارد.
+- هر JournalEntry چند JournalLine دارد.
 - هر JournalLine به یک Account متصل است.
-- رویداد کسب‌وکاری می‌تواند یک یا چند سند حسابداری ایجاد کند.
-- Settlement می‌تواند پرداخت را به یک یا چند تعهد تخصیص دهد.
-- Cheque می‌تواند به Party، حساب، تعهد، فاکتور و سند مرتبط شود.
-- هر Book فقط متعلق به LocalProfile همان نصب است؛ مدل اتصال حساب آنلاین صرفاً برای Sync/Backup شخصی طراحی می‌شود.
+- Repository پیش از ثبت، تعلق حساب به همان Book را کنترل می‌کند.
+- سند و ردیف‌هایش در یک تراکنش دیتابیس ثبت می‌شوند.
+- حساب‌های سیستمی در نسخه فعلی قابل حذف نیستند.
 
-## قیود
-- سند قطعی حداقل دو ردیف معتبر داشته باشد.
-- مجموع بدهکار و بستانکار طبق قواعد ارز برابر باشد.
-- ردیف سند به حساب معتبر همان دفتر و دوره مجاز ارجاع دهد.
-- انتقال اتمیک و غیرتکراری باشد.
-- اضافه‌پرداخت صریحاً مدل شود.
-- بایگانی یا حذف طرف‌حساب، تاریخچه سند را از بین نبرد.
-- مالکیت دفتر در تمام Queryها و عملیات نوشتن کنترل شود تا داده دفترهای مختلف همان کاربر نیز با هم مخلوط نشوند.
-- هیچ دفتر محلی بدون حساب آنلاین نباید به‌صورت تصادفی از داده‌های خودش جدا شود.
+## Migration
 
-## موارد باز
-دیتابیس، ID strategy، دقت ارز، نقدی/تعهدی، چندارزی، کدینگ پایه، نگهداری و حذف، مدل اتصال هویت محلی به حساب آنلاین شخصی، ایندکس‌ها و مدل Revision.
+- نسخه ۱: LocalProfile و Book.
+- نسخه ۲: Account، JournalEntry و JournalLine.
+- Migration MIGRATION_1_2 جدول‌ها و Indexهای نسخه ۲ را ایجاد می‌کند.
+
+## موجودیت‌های آینده
+
+Party، Receivable، Payable، Settlement، Cheque، Loan، Installment، Invoice، Product، Inventory، Project، Budget، Attachment، Reminder، AuditEvent و BackupManifest هنوز پیاده‌سازی نشده‌اند.
