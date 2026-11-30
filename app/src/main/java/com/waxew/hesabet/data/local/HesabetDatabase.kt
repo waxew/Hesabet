@@ -151,6 +151,9 @@ abstract class HesabetDatabase : RoomDatabase() {
                     "ALTER TABLE accounts ADD COLUMN allowPosting INTEGER NOT NULL DEFAULT 1"
                 )
                 database.execSQL(
+                    "ALTER TABLE accounts ADD COLUMN isCashAccount INTEGER NOT NULL DEFAULT 0"
+                )
+                database.execSQL(
                     "CREATE INDEX IF NOT EXISTS index_accounts_parentAccountId ON accounts(parentAccountId)"
                 )
             }

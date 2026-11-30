@@ -6,7 +6,8 @@ data class AccountDraft(
     val typeCode: String,
     val normalBalance: String,
     val parentAccountId: String? = null,
-    val allowPosting: Boolean = true
+    val allowPosting: Boolean = true,
+    val isCashAccount: Boolean = false
 )
 
 enum class AccountValidationError {
@@ -28,5 +29,6 @@ enum class AccountValidationError {
     ACCOUNT_HAS_CHILDREN,
     ACCOUNT_HAS_BALANCE,
     ACCOUNT_HAS_POSTING_HISTORY,
-    PARENT_REQUIRED_FOR_GROUP
+    PARENT_REQUIRED_FOR_GROUP,
+    INVALID_CASH_ACCOUNT_TYPE
 }

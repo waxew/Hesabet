@@ -84,7 +84,7 @@ fun FinancialReportsScreen(
     LaunchedEffect(book?.bookId, accounts.firstOrNull()?.accountId) {
         book?.let {
             val defaultAccount = accounts.firstOrNull { account ->
-                account.code in setOf("1001", "1002", "1003")
+                account.isCashAccount
             }?.accountId ?: accounts.firstOrNull()?.accountId
             viewModel.selectBook(it.bookId, defaultAccount)
         }

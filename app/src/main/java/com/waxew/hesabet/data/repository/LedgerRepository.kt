@@ -188,7 +188,7 @@ class LedgerRepository(
     }
 
     private fun AccountEntity.isCashAccount(): Boolean =
-        typeCode == "ASSET" && code in CASH_ACCOUNT_CODES
+        typeCode == "ASSET" && isCashAccount
 
     private fun defaultAccount(
         bookId: String,
@@ -205,10 +205,7 @@ class LedgerRepository(
         typeCode = typeCode,
         normalBalance = normalBalance,
         sortOrder = sortOrder,
-        isSystem = true
+        isSystem = true,
+        isCashAccount = code in setOf("1001", "1002", "1003")
     )
-
-    companion object {
-        private val CASH_ACCOUNT_CODES = setOf("1001", "1002", "1003")
-    }
 }

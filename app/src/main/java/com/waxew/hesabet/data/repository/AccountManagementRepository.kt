@@ -43,6 +43,8 @@ class AccountManagementRepository(
             normalizedName.length > 80 -> AccountValidationError.NAME_TOO_LONG
             draft.typeCode !in ACCOUNT_TYPES -> AccountValidationError.INVALID_TYPE
             draft.normalBalance !in NORMAL_BALANCES -> AccountValidationError.INVALID_NORMAL_BALANCE
+            draft.isCashAccount && (draft.typeCode != "ASSET" || !draft.allowPosting) ->
+                AccountValidationError.INVALID_CASH_ACCOUNT_TYPE
             !draft.allowPosting && draft.parentAccountId != null ->
                 AccountValidationError.PARENT_REQUIRED_FOR_GROUP
             else -> null
@@ -70,7 +72,8 @@ class AccountManagementRepository(
                     existing.typeCode != draft.typeCode ||
                     existing.normalBalance != draft.normalBalance ||
                     existing.parentAccountId != draft.parentAccountId ||
-                    existing.allowPosting != draft.allowPosting
+                    existing.allowPosting != draft.allowPosting ||
+                    existing.isCashAccount != draft.isCashAccount
                 if (structuralChange) {
                     return@withTransaction SaveAccountResult.Rejected(
                         AccountValidationError.ACCOUNT_HAS_POSTING_HISTORY
@@ -138,7 +141,8 @@ class AccountManagementRepository(
                 isSystem = false,
                 isArchived = false,
                 parentAccountId = draft.parentAccountId,
-                allowPosting = draft.allowPosting
+                allowPosting = draft.allowPosting,
+                isCashAccount = draft.isCashAccount
             )
 
             if (existing == null) {

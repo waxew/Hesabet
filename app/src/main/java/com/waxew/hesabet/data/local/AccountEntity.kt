@@ -1,5 +1,6 @@
 package com.waxew.hesabet.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -38,7 +39,8 @@ data class AccountEntity(
     val isSystem: Boolean = true,
     val isArchived: Boolean = false,
     val parentAccountId: String? = null,
-    val allowPosting: Boolean = true
+    @ColumnInfo(defaultValue = "1") val allowPosting: Boolean = true,
+    @ColumnInfo(defaultValue = "0") val isCashAccount: Boolean = false
 )
 
 data class AccountBalanceRow(
@@ -53,7 +55,8 @@ data class AccountBalanceRow(
     val totalDebit: Long,
     val totalCredit: Long,
     val parentAccountId: String? = null,
-    val allowPosting: Boolean = true
+    val allowPosting: Boolean = true,
+    val isCashAccount: Boolean = false
 ) {
     val balance: Long
         get() = if (normalBalance == "DEBIT") {

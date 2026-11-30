@@ -86,8 +86,6 @@ import java.text.NumberFormat
 import java.util.Date
 import java.util.Locale
 
-private val CASH_ACCOUNT_CODES = setOf("1001", "1002", "1003")
-
 private enum class MainTab(val title: String, val glyph: String) {
     HOME("خانه", "⌂"),
     ACCOUNTS("حساب‌ها", "▤"),
@@ -239,7 +237,7 @@ fun HomeScreen(
                 book = selectedBook,
                 viewModel = partyViewModel,
                 obligationViewModel = obligationViewModel,
-                cashAccounts = ledgerState.accounts.filter { it.code in CASH_ACCOUNT_CODES },
+                cashAccounts = ledgerState.accounts.filter { it.isCashAccount },
                 modifier = Modifier.padding(contentPadding)
             )
 
@@ -264,7 +262,7 @@ fun HomeScreen(
     if (entryType != null && selectedBook != null) {
         TransactionDialog(
             initialType = entryType ?: FinancialEntryType.INCOME,
-            accounts = ledgerState.accounts.filter { it.code in CASH_ACCOUNT_CODES },
+            accounts = ledgerState.accounts.filter { it.isCashAccount },
             moneyUnit = selectedBook.baseMoneyUnit,
             parties = partyState.parties,
             isSaving = ledgerState.isSaving,
@@ -311,7 +309,7 @@ private fun DashboardScreen(
     }
 
     val assetTotal = ledgerState.accounts
-        .filter { it.code in CASH_ACCOUNT_CODES }
+        .filter { it.isCashAccount }
         .sumOf { it.balance }
     val cashReceivedTotal = ledgerState.cashFlowSummary.totalReceived
     val cashPaidTotal = ledgerState.cashFlowSummary.totalPaid
@@ -704,11 +702,11 @@ private fun AccountsScreen(
             item { LoadingCard() }
         } else {
             item { SectionHeading("حساب‌های نقدی", "صندوق، بانک و کیف پول") }
-            items(accounts.filter { it.code in CASH_ACCOUNT_CODES }, key = { it.accountId }) { account ->
+            items(accounts.filter { it.isCashAccount }, key = { it.accountId }) { account ->
                 AccountCard(account, book?.baseMoneyUnit ?: "TOMAN")
             }
             item { SectionHeading("سرفصل‌های مالی", "مطالبات، بدهی، درآمد، هزینه، سرمایه و زیرمجموعه‌ها") }
-            val otherAccounts = accounts.filter { it.code !in CASH_ACCOUNT_CODES }
+            val otherAccounts = accounts.filter { !it.isCashAccount }
             val orderedAccounts = buildList {
                 val roots = otherAccounts.filter { it.parentAccountId == null }
                 roots.forEach { root ->
@@ -841,6 +839,7 @@ private fun AccountEditorDialog(
     var normalBalance by remember(existing?.accountId) { mutableStateOf(existing?.normalBalance ?: "DEBIT") }
     var parentAccountId by remember(existing?.accountId) { mutableStateOf(existing?.parentAccountId) }
     var allowPosting by remember(existing?.accountId) { mutableStateOf(existing?.allowPosting ?: true) }
+    var isCashAccount by remember(existing?.accountId) { mutableStateOf(existing?.isCashAccount ?: false) }
     var typeExpanded by remember { mutableStateOf(false) }
     var balanceExpanded by remember { mutableStateOf(false) }
     var parentExpanded by remember { mutableStateOf(false) }
@@ -907,6 +906,7 @@ private fun AccountEditorDialog(
                                 onClick = {
                                     typeCode = codeValue
                                     normalBalance = if (codeValue in setOf("ASSET", "EXPENSE")) "DEBIT" else "CREDIT"
+                                    if (codeValue != "ASSET") isCashAccount = false
                                     typeExpanded = false
                                 }
                             )
@@ -968,6 +968,22 @@ private fun AccountEditorDialog(
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(
+                        checked = isCashAccount,
+                        onCheckedChange = { isCashAccount = it },
+                        enabled = typeCode == "ASSET" && allowPosting && (existing == null || existing.isSystem.not())
+                    )
+                    Column(Modifier.weight(1f)) {
+                        Text("حساب نقدی / بانکی")
+                        Text(
+                            "برای صندوق، بانک و کیف پول فعال کن.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(
                         checked = allowPosting,
                         onCheckedChange = { allowPosting = it },
                         enabled = !hasChildren && (existing == null || existing.isSystem.not())
@@ -1008,7 +1024,8 @@ private fun AccountEditorDialog(
                             typeCode = typeCode,
                             normalBalance = normalBalance,
                             parentAccountId = parentAccountId,
-                            allowPosting = allowPosting
+                            allowPosting = allowPosting,
+                            isCashAccount = isCashAccount
                         ),
                         existing?.accountId
                     )

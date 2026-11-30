@@ -195,7 +195,7 @@ class ObligationRepository(
 
             val cashAccount = accountDao.findById(bookId, draft.accountId)
                 ?: return@withTransaction SettleObligationResult.Rejected(SettlementError.ACCOUNT_NOT_FOUND)
-            if (cashAccount.typeCode != "ASSET" || cashAccount.code !in CASH_ACCOUNT_CODES) {
+            if (cashAccount.typeCode != "ASSET" || !cashAccount.isCashAccount) {
                 return@withTransaction SettleObligationResult.Rejected(SettlementError.INVALID_ACCOUNT_TYPE)
             }
 
@@ -308,6 +308,6 @@ class ObligationRepository(
     )
 
     companion object {
-        private val CASH_ACCOUNT_CODES = setOf("1001", "1002", "1003")
+        // حساب نقدی از طریق ویژگی مستقل حساب مشخص می‌شود.
     }
 }

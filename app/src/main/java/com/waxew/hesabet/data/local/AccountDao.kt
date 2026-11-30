@@ -23,6 +23,7 @@ interface AccountDao {
             a.isSystem AS isSystem,
             a.parentAccountId AS parentAccountId,
             a.allowPosting AS allowPosting,
+            a.isCashAccount AS isCashAccount,
             COALESCE(SUM(
                 CASE WHEN e.entryId IS NOT NULL THEN l.debitAmount ELSE 0 END
             ), 0) AS totalDebit,

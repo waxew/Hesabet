@@ -101,6 +101,7 @@ class AccountManagementViewModel(
         AccountValidationError.ACCOUNT_HAS_BALANCE -> "مانده حساب باید قبل از بایگانی صفر شود."
         AccountValidationError.ACCOUNT_HAS_POSTING_HISTORY -> "ساختار حساب پس از ثبت سند قابل تغییر نیست؛ فقط عنوان را ویرایش کن."
         AccountValidationError.PARENT_REQUIRED_FOR_GROUP -> "حساب گروهی باید در سطح اصلی کدینگ قرار بگیرد."
+        AccountValidationError.INVALID_CASH_ACCOUNT_TYPE -> "حساب نقدی باید از نوع دارایی و قابل ثبت سند باشد."
     }
 
     class Factory(
