@@ -9,7 +9,7 @@
 - Endpointها و قراردادهای OTP فقط در صورت تصویب جداگانه و انتخاب سرویس‌دهنده ارسال پیامک/ایمیل تعریف می‌شوند؛ در حال حاضر زیرساخت ارسال وجود ندارد و OTP در محدوده فعلی نیست.
 - نسخه API مشخص باشد؛ پیشنهاد اولیه /api/v1.
 - مدل API از مدل دیتابیس داخلی جدا باشد.
-- هر درخواست هویت و مجوز دفتر را بررسی کند.
+- هر درخواست باید هویت حساب آنلاین صاحب برنامه را بررسی کند و فقط به دفترهای متعلق به همان حساب دسترسی دهد.
 - عملیات نوشتن مالی Idempotency Key داشته باشد.
 - خطا ساختار پایدار و قابل ترجمه داشته باشد.
 - Pagination برای مجموعه‌های بزرگ تعریف شود.
@@ -18,7 +18,7 @@
 - تغییر ناسازگار نسخه‌گذاری و مهاجرت مستند داشته باشد.
 
 ## حوزه‌ها
-Authentication، Books، Memberships، Roles، Parties، Chart of Accounts، Journal Entries، Ledger، Financial Accounts، Transactions، Transfers، Receivables، Payables، Settlements، Cheques، Loans، Installments، Invoices، Products، Inventory، Reports، Attachments، Reminders، Sync، Conflict Resolution و Backup.
+Authentication، Personal Devices، Personal Books، Parties، Chart of Accounts، Journal Entries، Ledger، Financial Accounts، Transactions، Transfers، Receivables، Payables، Settlements، Cheques، Loans، Installments، Invoices، Products، Inventory، Reports، Attachments، Reminders، Personal Sync، Conflict Resolution و Backup.
 
 ## خطا
 - code: کد پایدار ماشین‌خوان
@@ -27,4 +27,4 @@ Authentication، Books، Memberships، Roles، Parties، Chart of Accounts، Jou
 - traceId: شناسه پیگیری
 
 ## موارد باز
-Backend، Hosting، Auth، مجوز، REST یا گزینه دیگر، تاریخ/پول، فایل، Sync، Rate Limit و Audit.
+Backend، Hosting، Auth، مالکیت حساب شخصی، REST یا گزینه دیگر، تاریخ/پول، فایل، Sync، Rate Limit و Audit.
