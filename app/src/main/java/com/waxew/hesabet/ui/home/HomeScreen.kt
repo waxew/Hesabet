@@ -80,6 +80,8 @@ import java.text.NumberFormat
 import java.util.Date
 import java.util.Locale
 
+private val CASH_ACCOUNT_CODES = setOf("1001", "1002", "1003")
+
 private enum class MainTab(val title: String, val glyph: String) {
     HOME("خانه", "⌂"),
     ACCOUNTS("حساب‌ها", "▤"),
@@ -214,7 +216,7 @@ fun HomeScreen(
     if (entryType != null && selectedBook != null) {
         TransactionDialog(
             initialType = entryType ?: FinancialEntryType.INCOME,
-            accounts = ledgerState.accounts.filter { it.typeCode == "ASSET" },
+            accounts = ledgerState.accounts.filter { it.code in CASH_ACCOUNT_CODES },
             moneyUnit = selectedBook.baseMoneyUnit,
             parties = partyState.parties,
             isSaving = ledgerState.isSaving,
@@ -261,7 +263,7 @@ private fun DashboardScreen(
     }
 
     val assetTotal = ledgerState.accounts
-        .filter { it.typeCode == "ASSET" }
+        .filter { it.code in CASH_ACCOUNT_CODES }
         .sumOf { it.balance }
     val incomeTotal = ledgerState.entries
         .filter { it.kindCode == FinancialEntryType.INCOME.code }
@@ -638,11 +640,11 @@ private fun AccountsScreen(
             item { LoadingCard() }
         } else {
             item { SectionHeading("حساب‌های نقدی", "صندوق، بانک و کیف پول") }
-            items(accounts.filter { it.typeCode == "ASSET" }, key = { it.accountId }) {
+            items(accounts.filter { it.code in CASH_ACCOUNT_CODES }, key = { it.accountId }) {
                 AccountCard(it, book?.baseMoneyUnit ?: "TOMAN")
             }
-            item { SectionHeading("سرفصل‌های مالی", "حساب‌های درآمد، هزینه و سرمایه") }
-            items(accounts.filter { it.typeCode != "ASSET" }, key = { it.accountId }) {
+            item { SectionHeading("سرفصل‌های مالی", "مطالبات، بدهی، درآمد، هزینه و سرمایه") }
+            items(accounts.filter { it.code !in CASH_ACCOUNT_CODES }, key = { it.accountId }) {
                 AccountCard(it, book?.baseMoneyUnit ?: "TOMAN")
             }
         }
@@ -706,8 +708,16 @@ private fun TransactionsScreen(
     modifier: Modifier = Modifier
 ) {
     var filter by remember { mutableStateOf("ALL") }
+    val obligationKinds = setOf(
+        FinancialEntryType.RECEIVABLE.code,
+        FinancialEntryType.PAYABLE.code,
+        FinancialEntryType.RECEIVABLE_SETTLEMENT.code,
+        FinancialEntryType.PAYABLE_SETTLEMENT.code
+    )
     val filtered = entries.filter {
-        filter == "ALL" || it.kindCode == filter
+        filter == "ALL" ||
+            (filter == "OBLIGATIONS" && it.kindCode in obligationKinds) ||
+            it.kindCode == filter
     }
 
     LazyColumn(
@@ -731,7 +741,8 @@ private fun TransactionsScreen(
                     "INCOME" to "دریافت",
                     "EXPENSE" to "پرداخت",
                     "TRANSFER" to "انتقال",
-                    "OPENING" to "موجودی اولیه"
+                    "OPENING" to "موجودی اولیه",
+                    "OBLIGATIONS" to "طلب و بدهی"
                 ).forEach { (code, title) ->
                     FilterChip(
                         selected = filter == code,
@@ -873,20 +884,28 @@ private fun SectionHeading(title: String, subtitle: String) {
 private fun TransactionRow(entry: JournalEntryEntity, moneyUnit: String) {
     val type = FinancialEntryType.fromCode(entry.kindCode)
     val tint = when (type) {
-        FinancialEntryType.INCOME, FinancialEntryType.OPENING -> HesabetGreen
-        FinancialEntryType.EXPENSE -> HesabetRed
-        FinancialEntryType.TRANSFER -> HesabetOrange
+        FinancialEntryType.INCOME, FinancialEntryType.OPENING,
+        FinancialEntryType.RECEIVABLE_SETTLEMENT -> HesabetGreen
+        FinancialEntryType.EXPENSE, FinancialEntryType.PAYABLE_SETTLEMENT -> HesabetRed
+        FinancialEntryType.TRANSFER, FinancialEntryType.RECEIVABLE,
+        FinancialEntryType.PAYABLE -> HesabetOrange
     }
     val glyph = when (type) {
         FinancialEntryType.INCOME -> "↙"
         FinancialEntryType.EXPENSE -> "↗"
         FinancialEntryType.TRANSFER -> "⇄"
         FinancialEntryType.OPENING -> "＋"
+        FinancialEntryType.RECEIVABLE -> "↗"
+        FinancialEntryType.PAYABLE -> "↙"
+        FinancialEntryType.RECEIVABLE_SETTLEMENT -> "✓"
+        FinancialEntryType.PAYABLE_SETTLEMENT -> "✓"
     }
     val prefix = when (type) {
-        FinancialEntryType.INCOME, FinancialEntryType.OPENING -> "+"
-        FinancialEntryType.EXPENSE -> "−"
-        FinancialEntryType.TRANSFER -> ""
+        FinancialEntryType.INCOME, FinancialEntryType.OPENING,
+        FinancialEntryType.RECEIVABLE_SETTLEMENT -> "+"
+        FinancialEntryType.EXPENSE, FinancialEntryType.PAYABLE_SETTLEMENT -> "−"
+        FinancialEntryType.TRANSFER, FinancialEntryType.RECEIVABLE,
+        FinancialEntryType.PAYABLE -> ""
     }
 
     Card(

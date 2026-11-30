@@ -348,7 +348,13 @@ private fun PartyDetailsDialog(
                             Text(
                                 formatMoney(entry.amount, moneyUnit),
                                 fontWeight = FontWeight.Bold,
-                                color = if (entry.kindCode == FinancialEntryType.INCOME.code) HesabetGreen else HesabetRed
+                                color = when (FinancialEntryType.fromCode(entry.kindCode)) {
+                                    FinancialEntryType.INCOME,
+                                    FinancialEntryType.RECEIVABLE_SETTLEMENT -> HesabetGreen
+                                    FinancialEntryType.EXPENSE,
+                                    FinancialEntryType.PAYABLE_SETTLEMENT -> HesabetRed
+                                    else -> HesabetGreenDark
+                                }
                             )
                         }
                     }
