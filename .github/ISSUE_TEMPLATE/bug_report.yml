@@ -1,0 +1,58 @@
+name: گزارش اشکال
+description: ثبت اشکال قابل بازتولید
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        اطلاعات واقعی مالی، بانکی یا هویتی را وارد نکنید.
+  - type: input
+    id: version
+    attributes:
+      label: نسخه برنامه یا Commit
+      placeholder: "0.1.0 یا SHA"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: دستگاه و نسخه Android
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: مراحل بازتولید
+      description: با داده ساختگی و مرحله‌به‌مرحله توضیح دهید.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: رفتار مورد انتظار
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: رفتار مشاهده‌شده
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: شدت
+      options:
+        - بحرانی؛ احتمال فساد یا افشای داده مالی
+        - زیاد؛ عملیات اصلی مختل است
+        - متوسط؛ راه جایگزین وجود دارد
+        - کم؛ مشکل جزئی یا ظاهری
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: لاگ پاک‌سازی‌شده
+      description: Token، اطلاعات هویتی و مالی را حذف کنید.
+    validations:
+      required: false

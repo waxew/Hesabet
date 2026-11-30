@@ -1,0 +1,49 @@
+name: پیشنهاد قابلیت
+description: پیشنهاد قابلیت یا بهبود محصول
+title: "[Feature]: "
+body:
+  - type: input
+    id: persona
+    attributes:
+      label: کاربر یا نقش هدف
+      placeholder: "مالک دفتر، حسابدار، صندوق‌دار..."
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: مسئله یا نیاز کاربر
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: رفتار پیشنهادی
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: معیارهای پذیرش
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: حالت‌های خاص و وابستگی‌ها
+    validations:
+      required: false
+  - type: dropdown
+    id: importance
+    attributes:
+      label: اهمیت از دید پیشنهاددهنده
+      options:
+        - ضروری برای جریان اصلی
+        - مهم
+        - بهبود تجربه کاربری
+        - ایده برای آینده
+    validations:
+      required: true

@@ -1,0 +1,26 @@
+# قراردادهای API
+
+> سرور در نسخه اولیه الزامی نیست. این سند برای آماده‌سازی اتصال آینده است؛ Endpointها هنوز تصویب نشده‌اند.
+
+## اصول
+- نسخه API مشخص باشد؛ پیشنهاد اولیه /api/v1.
+- مدل API از مدل دیتابیس داخلی جدا باشد.
+- هر درخواست هویت و مجوز دفتر را بررسی کند.
+- عملیات نوشتن مالی Idempotency Key داشته باشد.
+- خطا ساختار پایدار و قابل ترجمه داشته باشد.
+- Pagination برای مجموعه‌های بزرگ تعریف شود.
+- زمان فنی استاندارد و مستقل از نمایش شمسی باشد.
+- مبلغ همراه Currency Code و واحد دقیق منتقل شود.
+- تغییر ناسازگار نسخه‌گذاری و مهاجرت مستند داشته باشد.
+
+## حوزه‌ها
+Authentication، Books، Memberships، Roles، Parties، Chart of Accounts، Journal Entries، Ledger، Financial Accounts، Transactions، Transfers، Receivables، Payables، Settlements، Cheques، Loans، Installments، Invoices، Products، Inventory، Reports، Attachments، Reminders، Sync، Conflict Resolution و Backup.
+
+## خطا
+- code: کد پایدار ماشین‌خوان
+- message: پیام قابل نمایش/ترجمه
+- details: جزئیات اعتبارسنجی بدون افشای داده حساس
+- traceId: شناسه پیگیری
+
+## موارد باز
+Backend، Hosting، Auth، مجوز، REST یا گزینه دیگر، تاریخ/پول، فایل، Sync، Rate Limit و Audit.
