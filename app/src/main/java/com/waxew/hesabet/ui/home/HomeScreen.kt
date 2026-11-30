@@ -26,6 +26,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -65,8 +66,10 @@ import com.waxew.hesabet.data.local.AccountBalanceRow
 import com.waxew.hesabet.data.local.BookEntity
 import com.waxew.hesabet.data.local.JournalEntryEntity
 import com.waxew.hesabet.data.local.PartySummaryRow
+import com.waxew.hesabet.domain.model.AccountDraft
 import com.waxew.hesabet.domain.model.BookType
 import com.waxew.hesabet.domain.model.FinancialEntryType
+import com.waxew.hesabet.ui.accounts.AccountManagementViewModel
 import com.waxew.hesabet.ui.ledger.LedgerViewModel
 import com.waxew.hesabet.ui.obligations.ObligationViewModel
 import com.waxew.hesabet.ui.parties.PartiesScreen
@@ -101,13 +104,15 @@ fun HomeScreen(
     ledgerViewModel: LedgerViewModel,
     partyViewModel: PartyViewModel,
     obligationViewModel: ObligationViewModel,
-    financialReportsViewModel: FinancialReportsViewModel
+    financialReportsViewModel: FinancialReportsViewModel,
+    accountManagementViewModel: AccountManagementViewModel
 ) {
     val bookState by bookViewModel.uiState.collectAsState()
     val ledgerState by ledgerViewModel.uiState.collectAsState()
     val partyState by partyViewModel.uiState.collectAsState()
     val obligationState by obligationViewModel.uiState.collectAsState()
     val reportState by financialReportsViewModel.uiState.collectAsState()
+    val accountManagementState by accountManagementViewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     var selectedTab by remember { mutableStateOf(MainTab.HOME) }
     var entryType by remember { mutableStateOf<FinancialEntryType?>(null) }
@@ -120,6 +125,7 @@ fun HomeScreen(
             ledgerViewModel.selectBook(it.bookId)
             partyViewModel.selectBook(it.bookId)
             obligationViewModel.selectBook(it.bookId)
+            accountManagementViewModel.selectBook(it.bookId)
         }
     }
 
@@ -155,6 +161,13 @@ fun HomeScreen(
         reportState.message?.let {
             snackbarHostState.showSnackbar(it)
             financialReportsViewModel.clearMessage()
+        }
+    }
+
+    LaunchedEffect(accountManagementState.message) {
+        accountManagementState.message?.let {
+            snackbarHostState.showSnackbar(it)
+            accountManagementViewModel.clearMessage()
         }
     }
 
@@ -210,6 +223,8 @@ fun HomeScreen(
                 book = selectedBook,
                 accounts = ledgerState.accounts,
                 isLoading = ledgerState.isLoading,
+                accountViewModel = accountManagementViewModel,
+                isSaving = accountManagementState.isSaving,
                 onCreateOpening = { entryType = FinancialEntryType.OPENING },
                 modifier = Modifier.padding(contentPadding)
             )
@@ -628,19 +643,39 @@ private fun AccountsScreen(
     book: BookEntity?,
     accounts: List<AccountBalanceRow>,
     isLoading: Boolean,
+    accountViewModel: AccountManagementViewModel,
+    isSaving: Boolean,
     onCreateOpening: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var showEditor by remember { mutableStateOf(false) }
+    var editingAccount by remember { mutableStateOf<AccountBalanceRow?>(null) }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(18.dp, 18.dp, 18.dp, 28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            PageTitle(
-                title = "حساب‌های من",
-                subtitle = book?.name ?: "یک دفتر انتخاب کن"
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("کدینگ حساب‌ها", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(
+                        book?.name ?: "یک دفتر انتخاب کن",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Button(
+                    onClick = {
+                        editingAccount = null
+                        showEditor = true
+                    },
+                    enabled = book != null
+                ) {
+                    Text("سرفصل جدید +")
+                }
+            }
         }
         item {
             Card(
@@ -654,12 +689,12 @@ private fun AccountsScreen(
                     Column(Modifier.weight(1f)) {
                         Text("شروع موجودی", fontWeight = FontWeight.Bold, color = HesabetGreenDark)
                         Text(
-                            "برای هر حساب، موجودی اولیه را ثبت کن.",
+                            "برای هر حساب نقدی، موجودی اولیه را ثبت کن.",
                             style = MaterialTheme.typography.bodySmall,
                             color = HesabetGreenDark
                         )
                     }
-                    Button(onClick = onCreateOpening) {
+                    Button(onClick = onCreateOpening, enabled = book != null) {
                         Text("ثبت")
                     }
                 }
@@ -669,19 +704,64 @@ private fun AccountsScreen(
             item { LoadingCard() }
         } else {
             item { SectionHeading("حساب‌های نقدی", "صندوق، بانک و کیف پول") }
-            items(accounts.filter { it.code in CASH_ACCOUNT_CODES }, key = { it.accountId }) {
-                AccountCard(it, book?.baseMoneyUnit ?: "TOMAN")
+            items(accounts.filter { it.code in CASH_ACCOUNT_CODES }, key = { it.accountId }) { account ->
+                AccountCard(account, book?.baseMoneyUnit ?: "TOMAN")
             }
-            item { SectionHeading("سرفصل‌های مالی", "مطالبات، بدهی، درآمد، هزینه و سرمایه") }
-            items(accounts.filter { it.code !in CASH_ACCOUNT_CODES }, key = { it.accountId }) {
-                AccountCard(it, book?.baseMoneyUnit ?: "TOMAN")
+            item { SectionHeading("سرفصل‌های مالی", "مطالبات، بدهی، درآمد، هزینه، سرمایه و زیرمجموعه‌ها") }
+            val otherAccounts = accounts.filter { it.code !in CASH_ACCOUNT_CODES }
+            val orderedAccounts = buildList {
+                val roots = otherAccounts.filter { it.parentAccountId == null }
+                roots.forEach { root ->
+                    add(root)
+                    addAll(otherAccounts.filter { it.parentAccountId == root.accountId })
+                }
+            }
+            items(orderedAccounts, key = { it.accountId }) { account ->
+                val childBalance = if (account.allowPosting) {
+                    account.balance
+                } else {
+                    otherAccounts.filter { it.parentAccountId == account.accountId }.sumOf { it.balance }
+                }
+                AccountCard(
+                    account = account,
+                    moneyUnit = book?.baseMoneyUnit ?: "TOMAN",
+                    balanceOverride = childBalance,
+                    onClick = if (account.isSystem) null else {
+                        {
+                            editingAccount = account
+                            showEditor = true
+                        }
+                    }
+                )
             }
         }
+    }
+
+    if (showEditor && book != null) {
+        AccountEditorDialog(
+            existing = editingAccount,
+            accounts = accounts,
+            isSaving = isSaving,
+            onDismiss = { showEditor = false },
+            onSave = { draft, accountId ->
+                accountViewModel.saveAccount(accountId, draft)
+                showEditor = false
+            },
+            onArchive = { accountId ->
+                accountViewModel.archiveAccount(accountId)
+                showEditor = false
+            }
+        )
     }
 }
 
 @Composable
-private fun AccountCard(account: AccountBalanceRow, moneyUnit: String) {
+private fun AccountCard(
+    account: AccountBalanceRow,
+    moneyUnit: String,
+    balanceOverride: Long = account.balance,
+    onClick: (() -> Unit)? = null
+) {
     val icon = when (account.typeCode) {
         "ASSET" -> "▣"
         "INCOME" -> "↗"
@@ -690,7 +770,9 @@ private fun AccountCard(account: AccountBalanceRow, moneyUnit: String) {
         else -> "•"
     }
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().then(
+            if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+        ),
         shape = RoundedCornerShape(19.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
@@ -709,16 +791,30 @@ private fun AccountCard(account: AccountBalanceRow, moneyUnit: String) {
             Column(Modifier.weight(1f)) {
                 Text(account.name, fontWeight = FontWeight.SemiBold)
                 Text(
-                    account.code + "  •  " + accountTypeTitle(account.typeCode),
+                    account.code + "  •  " + accountTypeTitle(account.typeCode) +
+                        if (account.parentAccountId != null) "  •  زیرمجموعه" else "",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (!account.allowPosting) {
+                    Text(
+                        "حساب گروهی • ثبت مستقیم سند غیرفعال",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = HesabetOrange
+                    )
+                } else if (!account.isSystem) {
+                    Text(
+                        "حساب قابل ثبت",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = HesabetGreen
+                    )
+                }
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    formatCompactMoney(account.balance),
+                    formatCompactMoney(balanceOverride),
                     fontWeight = FontWeight.Bold,
-                    color = if (account.balance < 0) HesabetRed else MaterialTheme.colorScheme.onSurface
+                    color = if (balanceOverride < 0) HesabetRed else MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     moneyUnitLabel(moneyUnit),
@@ -728,6 +824,211 @@ private fun AccountCard(account: AccountBalanceRow, moneyUnit: String) {
             }
         }
     }
+}
+
+@Composable
+private fun AccountEditorDialog(
+    existing: AccountBalanceRow?,
+    accounts: List<AccountBalanceRow>,
+    isSaving: Boolean,
+    onDismiss: () -> Unit,
+    onSave: (AccountDraft, String?) -> Unit,
+    onArchive: (String) -> Unit
+) {
+    var code by remember(existing?.accountId) { mutableStateOf(existing?.code.orEmpty()) }
+    var name by remember(existing?.accountId) { mutableStateOf(existing?.name.orEmpty()) }
+    var typeCode by remember(existing?.accountId) { mutableStateOf(existing?.typeCode ?: "ASSET") }
+    var normalBalance by remember(existing?.accountId) { mutableStateOf(existing?.normalBalance ?: "DEBIT") }
+    var parentAccountId by remember(existing?.accountId) { mutableStateOf(existing?.parentAccountId) }
+    var allowPosting by remember(existing?.accountId) { mutableStateOf(existing?.allowPosting ?: true) }
+    var typeExpanded by remember { mutableStateOf(false) }
+    var balanceExpanded by remember { mutableStateOf(false) }
+    var parentExpanded by remember { mutableStateOf(false) }
+
+    val hasChildren = existing?.let { current ->
+        accounts.any { it.parentAccountId == current.accountId }
+    } ?: false
+    val parentOptions = accounts.filter {
+        it.parentAccountId == null &&
+            !it.allowPosting &&
+            it.accountId != existing?.accountId
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                if (existing == null) "افزودن سرفصل حساب" else "ویرایش سرفصل حساب",
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(
+                Modifier.fillMaxWidth().heightIn(max = 570.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedTextField(
+                    value = code,
+                    onValueChange = { code = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("کد حساب *") },
+                    placeholder = { Text("مثلاً 1102") },
+                    singleLine = true,
+                    enabled = existing == null || existing.isSystem.not()
+                )
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("عنوان حساب *") },
+                    singleLine = true
+                )
+
+                Text("نوع حساب", style = MaterialTheme.typography.labelSmall)
+                Box {
+                    OutlinedButton(
+                        onClick = { typeExpanded = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = existing == null || existing.isSystem.not()
+                    ) {
+                        Text(accountTypeTitle(typeCode), modifier = Modifier.weight(1f))
+                        Text("⌄")
+                    }
+                    DropdownMenu(expanded = typeExpanded, onDismissRequest = { typeExpanded = false }) {
+                        listOf(
+                            "ASSET" to "دارایی",
+                            "LIABILITY" to "بدهی",
+                            "EQUITY" to "سرمایه",
+                            "INCOME" to "درآمد",
+                            "EXPENSE" to "هزینه"
+                        ).forEach { (codeValue, titleValue) ->
+                            DropdownMenuItem(
+                                text = { Text(titleValue) },
+                                onClick = {
+                                    typeCode = codeValue
+                                    normalBalance = if (codeValue in setOf("ASSET", "EXPENSE")) "DEBIT" else "CREDIT"
+                                    typeExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Text("ماهیت حساب", style = MaterialTheme.typography.labelSmall)
+                Box {
+                    OutlinedButton(
+                        onClick = { balanceExpanded = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = existing == null || existing.isSystem.not()
+                    ) {
+                        Text(if (normalBalance == "DEBIT") "بدهکار" else "بستانکار", modifier = Modifier.weight(1f))
+                        Text("⌄")
+                    }
+                    DropdownMenu(expanded = balanceExpanded, onDismissRequest = { balanceExpanded = false }) {
+                        DropdownMenuItem(
+                            text = { Text("بدهکار") },
+                            onClick = { normalBalance = "DEBIT"; balanceExpanded = false }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("بستانکار") },
+                            onClick = { normalBalance = "CREDIT"; balanceExpanded = false }
+                        )
+                    }
+                }
+
+                Text("حساب مادر (اختیاری)", style = MaterialTheme.typography.labelSmall)
+                Box {
+                    OutlinedButton(
+                        onClick = { parentExpanded = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !hasChildren && (existing == null || existing.isSystem.not())
+                    ) {
+                        val parentName = accounts.firstOrNull { it.accountId == parentAccountId }?.name
+                        Text(parentName ?: "بدون حساب مادر", modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("⌄")
+                    }
+                    DropdownMenu(expanded = parentExpanded, onDismissRequest = { parentExpanded = false }) {
+                        DropdownMenuItem(
+                            text = { Text("بدون حساب مادر") },
+                            onClick = { parentAccountId = null; parentExpanded = false }
+                        )
+                        parentOptions.forEach { parent ->
+                            DropdownMenuItem(
+                                text = { Text(parent.code + " - " + parent.name) },
+                                onClick = {
+                                    parentAccountId = parent.accountId
+                                    typeCode = parent.typeCode
+                                    normalBalance = parent.normalBalance
+                                    parentExpanded = false
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(
+                        checked = allowPosting,
+                        onCheckedChange = { allowPosting = it },
+                        enabled = !hasChildren && (existing == null || existing.isSystem.not())
+                    )
+                    Column(Modifier.weight(1f)) {
+                        Text("امکان ثبت سند مستقیم")
+                        Text(
+                            "برای حساب‌های گروهی این گزینه را غیرفعال کن.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                if (existing?.isSystem == true) {
+                    Text(
+                        "حساب سیستمی است و قابل ویرایش یا بایگانی نیست.",
+                        color = HesabetOrange,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+                if (existing != null && hasChildren) {
+                    Text(
+                        "این حساب زیرمجموعه دارد؛ ساختار گروهی آن حفظ می‌شود.",
+                        color = HesabetOrange,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    onSave(
+                        AccountDraft(
+                            code = code,
+                            name = name,
+                            typeCode = typeCode,
+                            normalBalance = normalBalance,
+                            parentAccountId = parentAccountId,
+                            allowPosting = allowPosting
+                        ),
+                        existing?.accountId
+                    )
+                },
+                enabled = code.isNotBlank() && name.isNotBlank() && !isSaving && existing?.isSystem != true
+            ) {
+                Text(if (isSaving) "در حال ذخیره..." else "ذخیره")
+            }
+        },
+        dismissButton = {
+            Row {
+                if (existing != null && !existing.isSystem) {
+                    TextButton(onClick = { onArchive(existing.accountId) }, enabled = !isSaving) {
+                        Text("بایگانی")
+                    }
+                }
+                TextButton(onClick = onDismiss, enabled = !isSaving) { Text("بستن") }
+            }
+        }
+    )
 }
 
 @Composable

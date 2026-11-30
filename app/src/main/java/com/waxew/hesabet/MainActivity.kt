@@ -7,6 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.ViewModelProvider
+import com.waxew.hesabet.ui.accounts.AccountManagementViewModel
 import com.waxew.hesabet.ui.home.HomeScreen
 import com.waxew.hesabet.ui.home.HomeViewModel
 import com.waxew.hesabet.ui.ledger.LedgerViewModel
@@ -40,6 +41,10 @@ class MainActivity : ComponentActivity() {
             this,
             FinancialReportsViewModel.Factory(app.financialReportRepository)
         )[FinancialReportsViewModel::class.java]
+        val accountManagementViewModel = ViewModelProvider(
+            this,
+            AccountManagementViewModel.Factory(app.accountManagementRepository)
+        )[AccountManagementViewModel::class.java]
 
         setContent {
             HesabetTheme {
@@ -51,7 +56,8 @@ class MainActivity : ComponentActivity() {
                         ledgerViewModel = ledgerViewModel,
                         partyViewModel = partyViewModel,
                         obligationViewModel = obligationViewModel,
-                        financialReportsViewModel = financialReportsViewModel
+                        financialReportsViewModel = financialReportsViewModel,
+                        accountManagementViewModel = accountManagementViewModel
                     )
                 }
             }
