@@ -134,7 +134,7 @@ fun PartiesScreen(
             book == null -> EmptyPartiesState(
                 title = "ابتدا یک دفتر انتخاب کن",
                 subtitle = "طرف‌حساب‌ها در هر دفتر به‌صورت مستقل نگهداری می‌شوند.",
-                onCreate = {}
+                onCreate = null
             )
             state.isLoading -> Box(
                 Modifier.fillMaxSize(),
@@ -268,7 +268,7 @@ private fun PartyCard(summary: PartySummaryRow, onClick: () -> Unit) {
 }
 
 @Composable
-private fun EmptyPartiesState(title: String, subtitle: String, onCreate: () -> Unit) {
+private fun EmptyPartiesState(title: String, subtitle: String, onCreate: (() -> Unit)?) {
     Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -281,8 +281,8 @@ private fun EmptyPartiesState(title: String, subtitle: String, onCreate: () -> U
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (onCreate != {}) {
-                Button(onClick = onCreate) { Text("افزودن طرف‌حساب") }
+            onCreate?.let { action ->
+                Button(onClick = action) { Text("افزودن طرف‌حساب") }
             }
         }
     }
