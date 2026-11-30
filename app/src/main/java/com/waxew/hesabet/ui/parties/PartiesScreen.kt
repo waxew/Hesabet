@@ -378,8 +378,9 @@ private fun PartyDetailsDialog(
                                     FinancialEntryType.INCOME,
                                     FinancialEntryType.RECEIVABLE_SETTLEMENT -> HesabetGreen
                                     FinancialEntryType.EXPENSE,
-                                    FinancialEntryType.PAYABLE_SETTLEMENT -> HesabetRed
-                                    else -> HesabetGreenDark
+                                    FinancialEntryType.PAYABLE_SETTLEMENT,
+                                    FinancialEntryType.PAYABLE -> HesabetRed
+                                    else -> HesabetOrange
                                 }
                             )
                         }

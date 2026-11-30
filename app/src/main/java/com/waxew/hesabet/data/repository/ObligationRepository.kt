@@ -75,6 +75,12 @@ class ObligationRepository(
 
     suspend fun ensureControlAccounts(bookId: String) {
         val accounts = listOf(
+            account(bookId, "1001", "صندوق نقدی", "ASSET", "DEBIT", 10),
+            account(bookId, "1002", "حساب بانکی", "ASSET", "DEBIT", 20),
+            account(bookId, "1003", "کیف پول", "ASSET", "DEBIT", 30),
+            account(bookId, "3001", "سرمایه اولیه", "EQUITY", "CREDIT", 40),
+            account(bookId, "4001", "درآمد", "INCOME", "CREDIT", 50),
+            account(bookId, "5001", "هزینه", "EXPENSE", "DEBIT", 60),
             account(bookId, "1101", "مطالبات از اشخاص", "ASSET", "DEBIT", 70),
             account(bookId, "2001", "بدهی به اشخاص", "LIABILITY", "CREDIT", 80)
         )
@@ -250,7 +256,7 @@ class ObligationRepository(
     }
 
     suspend fun archiveObligation(bookId: String, obligationId: String): Boolean {
-        val item = obligationDao.findById(bookId, obligationId) ?: return false
+        if (obligationDao.findById(bookId, obligationId) == null) return false
         return obligationDao.archive(bookId, obligationId, System.currentTimeMillis()) > 0
     }
 
