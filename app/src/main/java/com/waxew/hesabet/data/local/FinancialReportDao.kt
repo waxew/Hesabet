@@ -42,7 +42,6 @@ interface FinancialReportDao {
             ON jep.entryId = e.entryId
            AND (:partyId IS NULL OR jep.partyId = :partyId)
         WHERE a.bookId = :bookId
-          AND a.isArchived = 0
         GROUP BY a.accountId
         ORDER BY a.sortOrder ASC, a.code ASC
         """
