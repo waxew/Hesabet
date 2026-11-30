@@ -24,7 +24,13 @@ class LedgerViewModel(private val repository: LedgerRepository) : ViewModel() {
         if (_uiState.value.bookId == bookId && observationJob?.isActive == true) return
         observationJob?.cancel()
         _uiState.update {
-            it.copy(bookId = bookId, isLoading = true, accounts = emptyList(), entries = emptyList())
+            it.copy(
+                bookId = bookId,
+                isLoading = true,
+                accounts = emptyList(),
+                entries = emptyList(),
+                cashFlowSummary = com.waxew.hesabet.data.local.CashFlowSummary(0L, 0L)
+            )
         }
         observationJob = viewModelScope.launch {
             try {
