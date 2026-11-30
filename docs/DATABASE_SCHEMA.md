@@ -15,7 +15,12 @@
 ## موجودیت‌های مفهومی
 
 ### هویت و دفتر
-User، Book، Membership، Role، Permission، Device.
+- LocalProfile: پروفایل یا هویت محلی نصب؛ مستقل از حساب آنلاین.
+- UserAccount: حساب آنلاین کاربر، در صورت ثبت‌نام.
+- Book: دفتر مالی.
+- Membership: عضویت محلی یا سروری کاربر/پروفایل در دفتر، با تفکیک نوع و منبع هویت.
+- Role / Permission: نقش و مجوز.
+- Device: دستگاه و وضعیت همگام‌سازی.
 
 ### حسابداری
 FiscalPeriod، Account، JournalEntry، JournalLine، AccountingDimension.
@@ -32,13 +37,16 @@ Invoice، InvoiceLine، Product، Service، Inventory، InventoryMovement، Proj
 ### زیرساخت
 Attachment، Reminder، RecurringRule، AuditEvent، SyncOutbox، SyncCursor/Revision، BackupManifest.
 
-## روابط
-- هر Book چند Membership، Account، Party و JournalEntry دارد.
+## روابط و مالکیت
+- هر Book چند Account، Party و JournalEntry دارد.
+- دفتر محلی باید بدون UserAccount قابل ایجاد و استفاده باشد.
+- UserAccount می‌تواند در آینده به دفترهای مشخص دسترسی آنلاین/سروری داشته باشد.
 - هر JournalEntry متعلق به یک Book و دوره مالی است و چند JournalLine دارد.
 - هر JournalLine به یک Account متصل است.
 - رویداد کسب‌وکاری می‌تواند یک یا چند سند حسابداری ایجاد کند.
 - Settlement می‌تواند پرداخت را به یک یا چند تعهد تخصیص دهد.
 - Cheque می‌تواند به Party، حساب، تعهد، فاکتور و سند مرتبط شود.
+- جزئیات مالکیت، عضویت و تبدیل LocalProfile به UserAccount باید پیش از Schema نهایی تعیین شود.
 
 ## قیود
 - سند قطعی حداقل دو ردیف معتبر داشته باشد.
@@ -48,6 +56,7 @@ Attachment، Reminder، RecurringRule، AuditEvent، SyncOutbox، SyncCursor/Rev
 - اضافه‌پرداخت صریحاً مدل شود.
 - بایگانی یا حذف طرف‌حساب، تاریخچه سند را از بین نبرد.
 - کنترل دسترسی در تمام Queryها و عملیات نوشتن اعمال شود.
+- هیچ دفتر محلی بدون حساب آنلاین نباید به‌صورت تصادفی از داده‌های خودش جدا شود.
 
 ## موارد باز
-دیتابیس، ID strategy، دقت ارز، نقدی/تعهدی، چندارزی، کدینگ پایه، نگهداری و حذف، ایندکس‌ها و مدل Revision.
+دیتابیس، ID strategy، دقت ارز، نقدی/تعهدی، چندارزی، کدینگ پایه، نگهداری و حذف، مدل عضویت، تبدیل هویت محلی به آنلاین، ایندکس‌ها و مدل Revision.
