@@ -309,14 +309,14 @@ private fun DashboardScreen(
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 MetricCard(
-                    title = "درآمد ثبت‌شده",
+                    title = "درآمد نقدی",
                     amount = incomeTotal,
                     moneyUnit = selectedBook.baseMoneyUnit,
                     accent = HesabetGreen,
                     modifier = Modifier.weight(1f)
                 )
                 MetricCard(
-                    title = "هزینه ثبت‌شده",
+                    title = "هزینه نقدی",
                     amount = expenseTotal,
                     moneyUnit = selectedBook.baseMoneyUnit,
                     accent = HesabetRed,

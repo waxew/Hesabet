@@ -103,7 +103,14 @@ class ObligationViewModel(private val repository: ObligationRepository) : ViewMo
                 when (val result = repository.settleObligation(bookId, draft)) {
                     is SettleObligationResult.Settled -> {
                         _uiState.update {
-                            it.copy(isSaving = false, message = "تسویه ثبت شد.")
+                            it.copy(
+                                isSaving = false,
+                                message = if (result.remainingAmount == 0L) {
+                                    "تسویه کامل انجام شد."
+                                } else {
+                                    "تسویه ثبت شد؛ مانده باقی‌مانده: " + result.remainingAmount
+                                }
+                            )
                         }
                     }
                     is SettleObligationResult.Rejected -> _uiState.update {

@@ -85,10 +85,14 @@ fun ObligationsScreen(
     var filter by remember { mutableStateOf("ALL") }
     var showCreateDialog by remember { mutableStateOf(false) }
     var showSettlementDialog by remember { mutableStateOf(false) }
+    var settlingObligationId by remember { mutableStateOf<String?>(null) }
     val selected = state.obligations.firstOrNull {
         it.obligation.obligationId == state.selectedObligationId
     }
 
+    val settlingItem = state.obligations.firstOrNull {
+        it.obligation.obligationId == settlingObligationId
+    }
     val filtered = state.obligations.filter { item ->
         filter == "ALL" || item.obligation.typeCode == filter
     }
@@ -222,14 +226,18 @@ fun ObligationsScreen(
             settlements = state.settlements,
             moneyUnit = book?.baseMoneyUnit ?: "TOMAN",
             onDismiss = viewModel::closeDetails,
-            onSettle = { showSettlementDialog = true },
+            onSettle = {
+                settlingObligationId = selected.obligation.obligationId
+                viewModel.closeDetails()
+                showSettlementDialog = true
+            },
             onArchive = { viewModel.archiveObligation(selected.obligation.obligationId) }
         )
     }
 
-    if (showSettlementDialog && selected != null) {
+    if (showSettlementDialog && settlingItem != null) {
         SettlementDialog(
-            item = selected,
+            item = settlingItem,
             accounts = accounts,
             moneyUnit = book?.baseMoneyUnit ?: "TOMAN",
             isSaving = state.isSaving,
@@ -237,6 +245,7 @@ fun ObligationsScreen(
             onSave = { draft ->
                 viewModel.settleObligation(draft)
                 showSettlementDialog = false
+                settlingObligationId = null
             }
         )
     }
