@@ -139,6 +139,14 @@ class LedgerRepository(
                     JournalLineDraft(primaryAccount.accountId, 0L, amount)
                 )
             }
+            FinancialEntryType.RECEIVABLE,
+            FinancialEntryType.PAYABLE,
+            FinancialEntryType.RECEIVABLE_SETTLEMENT,
+            FinancialEntryType.PAYABLE_SETTLEMENT -> {
+                return@withTransaction CreateEntryResult.Rejected(
+                    EntryCreationError.INVALID_ENTRY_TYPE
+                )
+            }
         }
 
         if (JournalEntryValidator.validate(lines) != null) {

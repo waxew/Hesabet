@@ -94,6 +94,7 @@ class LedgerViewModel(private val repository: LedgerRepository) : ViewModel() {
         EntryCreationError.SYSTEM_ACCOUNT_MISSING -> "حساب سیستمی دفتر پیدا نشد؛ برنامه را دوباره باز کن."
         EntryCreationError.PARTY_NOT_FOUND -> "طرف‌حساب انتخاب‌شده پیدا نشد."
         EntryCreationError.PARTY_NOT_ALLOWED -> "برای انتقال و موجودی اولیه نمی‌توان طرف‌حساب ثبت کرد."
+        EntryCreationError.INVALID_ENTRY_TYPE -> "این نوع سند باید از بخش اختصاصی طلب و بدهی ثبت شود."
         EntryCreationError.INVALID_JOURNAL -> "سند مالی توازن لازم را ندارد و ثبت نشد."
     }
 
