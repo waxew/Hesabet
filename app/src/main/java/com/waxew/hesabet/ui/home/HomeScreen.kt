@@ -64,9 +64,12 @@ import androidx.compose.ui.unit.sp
 import com.waxew.hesabet.data.local.AccountBalanceRow
 import com.waxew.hesabet.data.local.BookEntity
 import com.waxew.hesabet.data.local.JournalEntryEntity
+import com.waxew.hesabet.data.local.PartySummaryRow
 import com.waxew.hesabet.domain.model.BookType
 import com.waxew.hesabet.domain.model.FinancialEntryType
 import com.waxew.hesabet.ui.ledger.LedgerViewModel
+import com.waxew.hesabet.ui.parties.PartiesScreen
+import com.waxew.hesabet.ui.parties.PartyViewModel
 import com.waxew.hesabet.ui.theme.HesabetGreen
 import com.waxew.hesabet.ui.theme.HesabetGreenDark
 import com.waxew.hesabet.ui.theme.HesabetMint
@@ -81,6 +84,7 @@ private enum class MainTab(val title: String, val glyph: String) {
     HOME("خانه", "⌂"),
     ACCOUNTS("حساب‌ها", "▤"),
     TRANSACTIONS("تراکنش‌ها", "↔"),
+    PARTIES("اشخاص", "♙"),
     BOOKS("دفترها", "▦")
 }
 
@@ -88,10 +92,12 @@ private enum class MainTab(val title: String, val glyph: String) {
 @Composable
 fun HomeScreen(
     bookViewModel: HomeViewModel,
-    ledgerViewModel: LedgerViewModel
+    ledgerViewModel: LedgerViewModel,
+    partyViewModel: PartyViewModel
 ) {
     val bookState by bookViewModel.uiState.collectAsState()
     val ledgerState by ledgerViewModel.uiState.collectAsState()
+    val partyState by partyViewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     var selectedTab by remember { mutableStateOf(MainTab.HOME) }
     var entryType by remember { mutableStateOf<FinancialEntryType?>(null) }
@@ -100,7 +106,10 @@ fun HomeScreen(
     val selectedBook = bookState.books.firstOrNull { it.bookId == bookState.selectedBookId }
 
     LaunchedEffect(selectedBook?.bookId) {
-        selectedBook?.let { ledgerViewModel.selectBook(it.bookId) }
+        selectedBook?.let {
+            ledgerViewModel.selectBook(it.bookId)
+            partyViewModel.selectBook(it.bookId)
+        }
     }
 
     LaunchedEffect(ledgerState.message) {
@@ -114,6 +123,13 @@ fun HomeScreen(
         bookState.message?.let {
             snackbarHostState.showSnackbar(it)
             bookViewModel.clearMessage()
+        }
+    }
+
+    LaunchedEffect(partyState.message) {
+        partyState.message?.let {
+            snackbarHostState.showSnackbar(it)
+            partyViewModel.clearMessage()
         }
     }
 
@@ -179,6 +195,12 @@ fun HomeScreen(
                 modifier = Modifier.padding(contentPadding)
             )
 
+            MainTab.PARTIES -> PartiesScreen(
+                book = selectedBook,
+                viewModel = partyViewModel,
+                modifier = Modifier.padding(contentPadding)
+            )
+
             MainTab.BOOKS -> BooksScreen(
                 books = bookState.books,
                 selectedBookId = bookState.selectedBookId,
@@ -194,16 +216,18 @@ fun HomeScreen(
             initialType = entryType ?: FinancialEntryType.INCOME,
             accounts = ledgerState.accounts.filter { it.typeCode == "ASSET" },
             moneyUnit = selectedBook.baseMoneyUnit,
+            parties = partyState.parties,
             isSaving = ledgerState.isSaving,
             onDismiss = { entryType = null },
-            onSave = { type, title, amount, primaryId, secondaryId, description ->
+            onSave = { type, title, amount, primaryId, secondaryId, description, partyId ->
                 ledgerViewModel.createEntry(
                     type = type,
                     title = title,
                     amount = amount,
                     primaryAccountId = primaryId,
                     secondaryAccountId = secondaryId,
-                    description = description
+                    description = description,
+                    partyId = partyId
                 )
                 entryType = null
             }
@@ -1052,6 +1076,7 @@ private fun TransactionDialog(
     initialType: FinancialEntryType,
     accounts: List<AccountBalanceRow>,
     moneyUnit: String,
+    parties: List<PartySummaryRow>,
     isSaving: Boolean,
     onDismiss: () -> Unit,
     onSave: (
@@ -1060,7 +1085,8 @@ private fun TransactionDialog(
         Long,
         String,
         String?,
-        String
+        String,
+        String?
     ) -> Unit
 ) {
     var type by remember { mutableStateOf(initialType) }
@@ -1071,6 +1097,7 @@ private fun TransactionDialog(
     var secondaryAccountId by remember {
         mutableStateOf(accounts.getOrNull(1)?.accountId ?: accounts.firstOrNull()?.accountId.orEmpty())
     }
+    var selectedPartyId by remember { mutableStateOf<String?>(null) }
 
     val parsedAmount = parseAmount(amountText)
     val needsTwoAccounts = type == FinancialEntryType.TRANSFER
@@ -1167,6 +1194,13 @@ private fun TransactionDialog(
                         onSelect = { secondaryAccountId = it }
                     )
                 }
+                if (type == FinancialEntryType.INCOME || type == FinancialEntryType.EXPENSE) {
+                    PartySelector(
+                        parties = parties,
+                        selectedPartyId = selectedPartyId,
+                        onSelect = { selectedPartyId = it }
+                    )
+                }
                 OutlinedTextField(
                     value = description,
                     onValueChange = { description = it },
@@ -1186,7 +1220,8 @@ private fun TransactionDialog(
                         parsedAmount ?: 0L,
                         primaryAccountId,
                         if (needsTwoAccounts) secondaryAccountId else null,
-                        description
+                        description,
+                        if (type == FinancialEntryType.INCOME || type == FinancialEntryType.EXPENSE) selectedPartyId else null
                     )
                 },
                 enabled = canSave && !isSaving
@@ -1303,4 +1338,62 @@ private fun parseAmount(value: String): Long? {
         }
     }
     return normalized.toLongOrNull()
+}
+
+
+@Composable
+private fun PartySelector(
+    parties: List<PartySummaryRow>,
+    selectedPartyId: String?,
+    onSelect: (String?) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val selectedParty = parties.firstOrNull { it.party.partyId == selectedPartyId }
+
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text("طرف‌حساب (اختیاری)", style = MaterialTheme.typography.labelLarge)
+        Box {
+            OutlinedButton(
+                onClick = { expanded = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    selectedParty?.party?.displayName ?: "بدون طرف‌حساب",
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text("⌄")
+            }
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                DropdownMenuItem(
+                    text = { Text("بدون طرف‌حساب") },
+                    onClick = {
+                        onSelect(null)
+                        expanded = false
+                    }
+                )
+                parties.forEach { party ->
+                    DropdownMenuItem(
+                        text = {
+                            Column {
+                                Text(party.party.displayName, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    party.party.phone.ifBlank { "بدون شماره تماس" },
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                        },
+                        onClick = {
+                            onSelect(party.party.partyId)
+                            expanded = false
+                        }
+                    )
+                }
+            }
+        }
+    }
 }

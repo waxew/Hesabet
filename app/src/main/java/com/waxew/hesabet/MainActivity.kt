@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.waxew.hesabet.ui.home.HomeScreen
 import com.waxew.hesabet.ui.home.HomeViewModel
 import com.waxew.hesabet.ui.ledger.LedgerViewModel
+import com.waxew.hesabet.ui.parties.PartyViewModel
 import com.waxew.hesabet.ui.theme.HesabetTheme
 
 class MainActivity : ComponentActivity() {
@@ -25,6 +26,10 @@ class MainActivity : ComponentActivity() {
             this,
             LedgerViewModel.Factory(app.ledgerRepository)
         )[LedgerViewModel::class.java]
+        val partyViewModel = ViewModelProvider(
+            this,
+            PartyViewModel.Factory(app.partyRepository)
+        )[PartyViewModel::class.java]
 
         setContent {
             HesabetTheme {
@@ -33,7 +38,8 @@ class MainActivity : ComponentActivity() {
                 ) {
                     HomeScreen(
                         bookViewModel = bookViewModel,
-                        ledgerViewModel = ledgerViewModel
+                        ledgerViewModel = ledgerViewModel,
+                        partyViewModel = partyViewModel
                     )
                 }
             }
