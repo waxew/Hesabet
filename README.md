@@ -2,20 +2,24 @@
 
 اپلیکیشن خصوصی مدیریت مالی و حسابداری برای یک کاربر؛ فارسی، راست‌چین، آفلاین و چنددفتره.
 
-## وضعیت توسعه
+## وضعیت فعلی
 
-- نسخه آزمایشی فعلی: 0.4.0
-- شاخه توسعه: feat/financial-reports
-- حداقل Android: 11 / API 30
-- دستگاه‌های هدف: گوشی و تبلت
-- CI نسخه 0.4.0: موفق
-- تست نصب واقعی: هنوز نیازمند آزمون روی دستگاه
+- نسخه آزمایشی کد: **0.5.0**
+- Version Code: **6**
+- شاخه توسعه فعال: \`feat/chart-of-accounts\`
+- آخرین Commit کد: \`476c1341051797726892da75de49b0f033158dbd\`
+- حداقل Android: **11 / API 30**
+- Compile/Target SDK: 36
+- Room Schema: نسخه 5
+- CI آخرین Commit: موفق
+- تست نصب واقعی روی دستگاه: هنوز انجام نشده
+- ادغام در \`main\`: انجام نشده؛ Pull Request و Release رسمی نیز وجود ندارد.
 
 ## مدل استفاده
 
 هر نصب برنامه برای یک نفر است و فقط صاحب آن به اطلاعات دسترسی دارد. کاربر می‌تواند چند دفتر مستقل با نوع انتخابی بسازد؛ مانند شخصی، خانوادگی، مغازه یا کسب‌وکار. نقش، عضو، دعوت، دفتر مشترک یا اشتراک‌گذاری اطلاعات وجود ندارد.
 
-استفاده محلی و آفلاین بدون ثبت‌نام اجباری است. حساب آنلاین و Sync شخصی فقط در صورت تصویب و برای دستگاه‌های متعلق به همان کاربر در نسخه‌های بعدی بررسی می‌شوند.
+استفاده محلی و آفلاین بدون ثبت‌نام اجباری است. حساب آنلاین و Sync شخصی فقط در صورت تصویب مستقل و برای دستگاه‌های متعلق به همان کاربر در نسخه‌های بعدی بررسی می‌شوند.
 
 ## قابلیت‌های پیاده‌سازی‌شده در شاخه فعلی
 
@@ -28,13 +32,17 @@
 - پرونده مالی و اتصال طرف‌حساب به دریافت/پرداخت.
 - ثبت طلب و بدهی با سررسید اختیاری.
 - تسویه کامل و جزئی از صندوق، بانک یا کیف پول.
-- گزارش تراز آزمایشی تا تاریخ پایان انتخابی.
+- تراز آزمایشی تا تاریخ پایان انتخابی.
 - گزارش درآمد و هزینه در بازه زمانی انتخابی.
 - گردش حساب با مانده ابتدای دوره و مانده جاری.
-- فیلتر تاریخ و طرف‌حساب.
-- خروجی PDF و CSV قابل بازشدن در Excel.
-
-این نسخه هنوز Release پایدار نیست. قفل برنامه، Backup/Restore رمزگذاری‌شده، کدینگ قابل ویرایش، تست نصب واقعی و بررسی خروجی PDF روی دستگاه از کارهای باقی‌مانده‌اند.
+- فیلتر گزارش‌ها بر اساس تاریخ، طرف‌حساب و حساب.
+- خروجی PDF و CSV.
+- ایجاد و ویرایش سرفصل‌های حسابداری سفارشی.
+- حساب‌های گروهی و زیرمجموعه با حداکثر دو سطح.
+- کنترل حساب‌های قابل ثبت سند و حساب‌های نقدی سفارشی.
+- محافظت از حساب‌های سیستمی و حساب‌های دارای سابقه سند.
+- بایگانی حساب سفارشی فقط با مانده صفر و بدون زیرمجموعه.
+- Migration دیتابیس Room از نسخه 4 به 5 و حفظ وضعیت حساب‌های نقدی پیش‌فرض قدیمی.
 
 ## فناوری
 
@@ -52,39 +60,43 @@
 
 نیازمندی‌ها: JDK 17 و Android SDK 36.
 
-Linux/macOS: ./gradlew :app:assembleDebug
+Linux/macOS: \`./gradlew :app:assembleDebug\`
 
-Windows: gradlew.bat :app:assembleDebug
+Windows: \`gradlew.bat :app:assembleDebug\`
 
-مسیر خروجی: app/build/outputs/apk/debug/app-debug.apk
+مسیر خروجی: \`app/build/outputs/apk/debug/app-debug.apk\`
 
 ## اجرای تست و Lint
 
-- ./gradlew :app:testDebugUnitTest
-- ./gradlew :app:lintDebug
+- \`./gradlew :app:testDebugUnitTest\`
+- \`./gradlew :app:lintDebug\`
 
-## CI نسخه 0.4.0
+## CI نسخه 0.5.0
 
-Run 46421671740 موفق است:
-https://github.com/waxew/Hesabet/actions/runs/46421671740
+Run 46425352563 موفق است:
+https://github.com/waxew/Hesabet/actions/runs/46425352563
 
-Lint، Unit Tests، assembleDebug و بارگذاری Artifact موفق شدند. Artifact آزمایشی با نام hesabet-debug-apk تا 2026-12-14 در GitHub Actions نگهداری می‌شود.
+Lint، Unit Tests، assembleDebug و بارگذاری Artifact موفق شدند. Artifact آزمایشی با نام \`hesabet-debug-apk\` تا 2026-12-14 نگهداری می‌شود.
 
 ## مستندات
 
-- docs/PROJECT_BRIEF.md
-- docs/PROJECT_BLUEPRINT.md
-- docs/ANDROID_FOUNDATION.md
-- docs/LEDGER_DASHBOARD_MILESTONE.md
-- docs/PARTY_MILESTONE.md
-- docs/OBLIGATIONS_MILESTONE.md
-- docs/REPORTS_MILESTONE.md
-- docs/DATABASE_SCHEMA.md
-- docs/ACCOUNTING_RULES.md
-- docs/FEATURE_STATUS.md
-- docs/FEATURE_DEPENDENCIES.md
-- docs/DEVELOPMENT_ROADMAP.md
-- docs/HANDOFF.md
+- \`docs/PROJECT_BRIEF.md\`
+- \`docs/PROJECT_BLUEPRINT.md\`
+- \`docs/ANDROID_FOUNDATION.md\`
+- \`docs/LEDGER_DASHBOARD_MILESTONE.md\`
+- \`docs/PARTY_MILESTONE.md\`
+- \`docs/OBLIGATIONS_MILESTONE.md\`
+- \`docs/REPORTS_MILESTONE.md\`
+- \`docs/DATABASE_SCHEMA.md\`
+- \`docs/ACCOUNTING_RULES.md\`
+- \`docs/FEATURE_STATUS.md\`
+- \`docs/FEATURE_DEPENDENCIES.md\`
+- \`docs/DEVELOPMENT_ROADMAP.md\`
+- \`docs/HANDOFF.md\`
+
+## موارد تکمیل‌نشده پیش از انتشار پایدار
+
+قفل PIN و زیست‌سنجی، Backup/Restore رمزگذاری‌شده، دوره مالی و کدینگ پیشرفته‌تر، تست Migration با دیتابیس واقعی، آزمون نصب Android 11 و تبلت، و بررسی خروجی PDF فارسی روی دستگاه واقعی باقی مانده‌اند.
 
 ## حریم خصوصی
 

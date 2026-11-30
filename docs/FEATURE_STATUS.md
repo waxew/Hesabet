@@ -1,42 +1,56 @@
 # وضعیت قابلیت‌ها
 
-> وضعیت واقعی کد و تست‌ها جدا از هم گزارش می‌شود. Build موفق به‌تنهایی به معنی تست نصب واقعی نیست.
+> وضعیت پیاده‌سازی، نتیجه CI و آزمون دستگاه سه وضعیت مستقل‌اند.
 
-| قابلیت | نسخه | اولویت | وضعیت | وابستگی |
-|---|---|---|---|---|
-| چند دفتر محلی و رابط فارسی | 0.1.x | P0 | CI موفق؛ تست دستگاه باقی است | Room و Book |
-| قفل PIN و زیست‌سنجی | 0.1.x | P0 | Planned | Android Keystore |
-| Backup/Restore محلی | 0.1.x | P0 | Planned | Room و فایل نسخه‌دار |
-| دفترکل و داشبورد | 0.2.0 | P0 | Tested (CI) | Account و JournalLine |
-| طرف‌حساب‌ها | 0.3.0 | P0 | Tested (CI) | Party و JournalEntryParty |
-| طلب، بدهی و تسویه | 0.3.1 | P0 | Tested (CI) | Obligation و Settlement |
-| تراز آزمایشی | 0.4.0 | P0 | Tested (CI) | Ledger و Account |
-| گزارش درآمد و هزینه | 0.4.0 | P0 | Tested (CI) | Ledger و Account |
-| گردش حساب و مانده جاری | 0.4.0 | P0 | Tested (CI) | JournalLine و Account |
-| فیلتر تاریخ و طرف‌حساب | 0.4.0 | P0 | Tested (CI) | Report DAO |
-| خروجی PDF و CSV | 0.4.0 | P1 | Tested (CI) | Android FileProvider |
-| کدینگ قابل ویرایش و دوره مالی | بعدی | P0 | Planned | Chart of Accounts و FiscalPeriod |
-| چک و راس‌گیری و یادآور | 0.5.x | P1 | Planned | Accounts و Parties |
-| وام، اقساط، خرید و فروش | 0.6.x | P1 | Planned | Ledger و Party |
-| کالا، انبار، پروژه و بودجه | 0.7.x | P2 | Planned | Invoice و Transactions |
-| تحلیل، دارایی و اهداف | 0.8.x | P2 | Planned | Ledger و Reports |
-| OCR، دستیار و ویجت | 0.9.x | P2 | Planned | Data و Android |
-| Backend و Sync شخصی اختیاری | 1.1.x یا بعدتر | P2 | Deferred | Backend و Passkey |
+| قابلیت | نسخه | اولویت | وضعیت |
+|---|---|---|---|
+| چند دفتر محلی و رابط فارسی | 0.1.x | P0 | CI موفق؛ تست دستگاه باقی است |
+| قفل PIN و زیست‌سنجی | 0.1.x | P0 | Planned |
+| Backup/Restore رمزگذاری‌شده | 0.1.x | P0 | Planned |
+| دفترکل و داشبورد | 0.2.0 | P0 | Tested (CI) |
+| طرف‌حساب‌ها و پرونده مالی | 0.3.0 | P0 | Tested (CI) |
+| طلب، بدهی و تسویه جزئی/کامل | 0.3.1 | P0 | Tested (CI) |
+| تراز آزمایشی | 0.4.0 | P0 | Tested (CI) |
+| گزارش درآمد و هزینه | 0.4.0 | P0 | Tested (CI) |
+| گردش حساب و مانده ابتدای دوره | 0.4.0 | P0 | Tested (CI) |
+| فیلتر تاریخ، طرف‌حساب و حساب | 0.4.0 | P0 | Tested (CI) |
+| خروجی PDF و CSV | 0.4.0 | P1 | Tested (CI)؛ PDF فارسی نیازمند تست دستگاه |
+| مدیریت سرفصل‌های حساب | 0.5.0 | P0 | Tested (CI) |
+| حساب گروهی و زیرمجموعه | 0.5.0 | P0 | Tested (CI)؛ حداکثر دو سطح |
+| حساب نقدی سفارشی | 0.5.0 | P0 | Tested (CI) |
+| حفاظت از حساب سیستمی و حساب دارای سابقه | 0.5.0 | P0 | Tested (CI) |
+| دوره مالی و بستن حساب | بعدی | P0 | Planned |
+| گزارش ترازنامه و سود و زیان کامل | بعدی | P0 | Planned |
+| چک، دسته‌چک، راس‌گیری و یادآور | 0.6.x | P1 | Planned |
+| وام و اقساط | 0.6.x | P1 | Planned |
+| خرید، فروش و فاکتور | 0.6.x | P1 | Planned |
+| کالا و انبار | 0.7.x | P2 | Planned |
+| پروژه و بودجه | 0.7.x | P2 | Planned |
+| تحلیل، دارایی و اهداف | 0.8.x | P2 | Planned |
+| OCR، دستیار و ویجت | 0.9.x | P2 | Planned |
+| Backend و Sync شخصی اختیاری | 1.1.x یا بعدتر | P2 | Deferred |
 
-## CI نسخه 0.4.0
+## CI نسخه 0.5.0
 
-- Run: 46421671740
+- Run: 46425352563
+- Commit: 476c1341051797726892da75de49b0f033158dbd
 - نتیجه: success
-- Lint: success
-- Unit Tests: success
-- assembleDebug: success
-- بارگذاری Artifact: success
-- تست نصب واقعی Android 11 و آزمون گوشی/تبلت هنوز انجام نشده است.
+- Job: Lint، Unit Tests، assembleDebug و بارگذاری APK همگی موفق
+- Artifact: hesabet-debug-apk
+- تاریخ انقضای Artifact: 2026-12-14
+
+## آزمون‌های دستگاه و پوشش باقی‌مانده
+
+- نصب واقعی Android 11 و نسخه‌های جدیدتر هنوز انجام نشده است.
+- آزمون چیدمان گوشی و تبلت هنوز انجام نشده است.
+- تست Migration روی دیتابیس واقعی نسخه‌های قبلی و سناریوی بازیابی لازم است.
+- تست PDF فارسی، CSV در Excel و رفتار تاریخ شمسی روی دستگاه لازم است.
+- تست‌های واحد فعلی شامل اعتبارسنجی دفتر، سند، طرف‌حساب، تعهد، محاسبه مانده حساب و محاسبه مانده گردش حساب است؛ تست Instrumentation برای Migration در فهرست فعلی وجود ندارد.
 
 ## قواعد وضعیت
 
 - Planned: پیاده‌سازی نشده.
 - In progress: کد در شاخه توسعه است.
-- Tested (CI): تست‌های خودکار موفق.
+- Tested (CI): تست‌های خودکار تعریف‌شده موفق‌اند.
 - Device-tested: روی دستگاه واقعی آزموده شده.
 - Released: Tag/Release پایدار منتشر شده.
