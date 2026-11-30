@@ -4,12 +4,13 @@
 
 ## وضعیت فعلی
 - مخزن: waxew/Hesabet
-- شاخه اصلی: main
-- مرحله: Blueprint Review / Approval Gate
-- Mother Template بررسی شده است؛ قالب آن مستندات و راهنماست و سورس Android آماده ندارد.
-- مخزن فعلی شامل مستندات و تنظیمات Git است؛ پروژه اجرایی Android، Gradle Wrapper و GitHub Actions Build هنوز ایجاد نشده‌اند.
-- Blueprint پیشنهادی در docs/PROJECT_BLUEPRINT.md آماده بررسی است.
-- تا تأیید صریح Blueprint، پیاده‌سازی عمده شروع نشود.
+- شاخه فعال: feat/android-foundation
+- مرحله: نسخه 0.1.0 — Android Foundation
+- Blueprint و محدوده MVP نسخه 0.3.0 تأیید شده‌اند.
+- Mother Template بررسی شده؛ این قالب شامل قواعد و مستندات است و سورس آماده Android ندارد.
+- سورس اولیه Android و پیکربندی CI در شاخه توسعه ایجاد شده‌اند.
+- اولین اجرای GitHub Actions باید نتیجه Build، Lint و تست واحد را مشخص کند.
+- APK فقط پس از موفقیت CI به‌عنوان Artifact در دسترس خواهد بود.
 
 ## تصمیمات قطعی محصول
 - Hesabet خصوصی و تک‌کاربره است؛ هر نصب برای یک نفر.
@@ -23,23 +24,27 @@
 - حسابداری دوطرفه در دامنه هدف.
 - قفل محلی: PIN چهار تا شش رقمی، زیست‌سنجی، مخفی‌سازی مبلغ و زمان ۱، ۵، ۱۰، ۱۵ یا ۳۰ دقیقه؛ «هرگز» با تأیید و هشدار.
 - حساب آنلاین/Passkey و Sync فقط برای Backup/Sync شخصی آینده؛ OTP فعلاً زیرساخت ندارد و موکول است.
+- Stack تأییدشده: Kotlin، Jetpack Compose، Room، MVVM/Repository، Gradle Kotlin DSL، JDK 17 و GitHub Actions.
 - مستندات و کامنت‌های توضیحی فارسی؛ شناسه‌های فنی انگلیسی.
 
-## پیشنهادهای آماده تأیید
-- Stack: Kotlin، Jetpack Compose، Room، DataStore، WorkManager، Hilt، Coroutines/Flow.
-- MVP قابل استفاده: نسخه 0.3.0.
-- نسخه 0.1.0: Foundation و دفترها.
-- نسخه 0.2.0: موتور حسابداری دوطرفه.
-- نسخه 0.3.0: حساب‌ها، طرف‌حساب‌ها، تراکنش، طلب/بدهی، تسویه و گزارش پایه.
-- نسخه‌های بعد: چک، اقساط، فاکتور، انبار، پروژه، هوش مصنوعی و Sync شخصی.
+## تغییرات Foundation
+- پروژه Android با package موقت com.waxew.hesabet
+- minSdk برابر 30 و compile/target SDK برابر 36
+- Gradle Wrapper 8.13 و AGP 8.13.2
+- Kotlin 2.2.21 و Compose
+- مدل اولیه LocalProfile و Book در Room
+- Repository و ViewModel برای ساخت/فهرست دفترها
+- صفحه فارسی RTL با چیدمان تک‌ستونه و تطبیقی برای صفحه عریض
+- تست واحد اعتبارسنجی نام دفتر
+- GitHub Actions برای lintDebug، testDebugUnitTest و assembleDebug
 
-## موارد باز مهم
-1. مبنای حسابداری و قواعد نقدی/تعهدی.
-2. واحد پیش‌فرض ورود/نمایش مبلغ و سیاست تبدیل تومان/ریال.
-3. کدینگ و شروع سال مالی.
-4. سیاست رمزگذاری و مقصد Backup.
-5. هویت بصری و روش انتشار.
-6. روش اثبات مالکیت موبایل/ایمیل و بازیابی حساب آنلاین در صورت فعال شدن Sync.
+## موارد باقی‌مانده نسخه 0.1.0
+1. دریافت نتیجه اولین CI و رفع خطاهای احتمالی.
+2. قفل PIN، زیست‌سنجی و سیاست تلاش ناموفق.
+3. تنظیم زمان قفل و مخفی‌سازی مبالغ.
+4. Backup/Restore محلی با اعتبارسنجی و نسخه‌بندی.
+5. تست واقعی روی Android 11 و گوشی/تبلت.
+6. تولید و بازبینی Room Schema و Migration.
 
 ## گام بعدی
-کاربر Blueprint و محدوده MVP را تأیید یا اصلاح کند. پس از تأیید، شاخه feat/android-foundation ساخته شود، پروژه Kotlin/Compose و Gradle Wrapper ایجاد شود و GitHub Actions برای Lint، Unit Test و APK آزمایشی تنظیم گردد.
+بررسی نتیجه GitHub Actions روی شاخه feat/android-foundation؛ پس از موفقیت Build، دانلود APK آزمایشی و نصب روی دستگاه Android 11 به بالا.

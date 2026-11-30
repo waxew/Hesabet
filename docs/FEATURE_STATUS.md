@@ -1,22 +1,26 @@
 # وضعیت قابلیت‌ها
 
-> وضعیت‌های این سند نیازمندی و اولویت را نشان می‌دهند، نه اینکه کد پیاده‌سازی شده باشد. MVP پیشنهادی نسخه 0.3.0 است و هنوز به تأیید کاربر نیاز دارد.
+> وضعیت واقعی کد با نیازمندی تأییدشده متفاوت است؛ «In progress» به معنی آماده بودن برای انتشار نیست.
 
-| قابلیت | نسخه پیشنهادی | اولویت | وضعیت | وابستگی |
+| قابلیت | نسخه | اولویت | وضعیت | وابستگی |
 |---|---|---|---|---|
-| استفاده محلی بدون ثبت‌نام | 0.1.0 | P0 | نیازمندی تأییدشده | Local Profile و Room |
-| یک کاربر خصوصی در هر نصب | 0.1.0 | P0 | نیازمندی تأییدشده | امنیت محلی |
-| چند دفتر با نوع انتخابی | 0.1.0 | P0 | نیازمندی تأییدشده | Book و BookSettings |
-| پشتیبانی گوشی/تبلت و RTL | 0.1.0 | P0 | نیازمندی تأییدشده | Design System |
-| قفل PIN، زیست‌سنجی و مخفی‌سازی مبلغ | 0.1.0 | P0 | نیازمندی تأییدشده | Android Keystore و BiometricPrompt |
-| Backup/Restore محلی | 0.1.0 | P0 | پیشنهاد MVP | Room و Backup Manifest |
-| کدینگ و موتور سند دوطرفه | 0.2.0 | P0 | دامنه تأییدشده؛ قواعد تخصصی باز | Chart of Accounts |
-| دوره مالی و تراز آزمایشی | 0.2.0 | P0 | پیشنهاد MVP | Ledger |
-| حساب‌ها و صندوق | 0.3.0 | P0 | پیشنهاد MVP | Ledger |
-| طرف‌حساب | 0.3.0 | P0 | پیشنهاد MVP | Book |
-| درآمد، هزینه و انتقال | 0.3.0 | P0 | پیشنهاد MVP | Financial Accounts و Ledger |
-| بدهی، طلب و تسویه جزئی | 0.3.0 | P0 | پیشنهاد MVP | Party و Ledger |
-| داشبورد و گزارش پایه | 0.3.0 | P0 | پیشنهاد MVP | Ledger و Transactions |
+| ساختار Native Android و Gradle Wrapper | 0.1.0 | P0 | In progress | JDK 17 و AGP |
+| GitHub Actions برای Lint، تست و APK | 0.1.0 | P0 | In progress | Gradle Wrapper و Android SDK |
+| LocalProfile یکتا برای هر نصب | 0.1.0 | P0 | In progress | Room |
+| ساخت و فهرست دفترهای محلی | 0.1.0 | P0 | In progress | LocalProfile، Book و Repository |
+| انتخاب نوع دفتر هنگام ساخت | 0.1.0 | P0 | In progress | BookType |
+| رابط فارسی و RTL | 0.1.0 | P0 | In progress | Compose |
+| چیدمان تطبیقی گوشی و تبلت | 0.1.0 | P0 | In progress | Compose و عرض صفحه |
+| قفل PIN و زیست‌سنجی | 0.1.0 | P0 | Planned | Android Keystore و BiometricPrompt |
+| تنظیم زمان قفل و مخفی‌سازی مبالغ | 0.1.0 | P0 | Planned | امنیت محلی و تنظیمات |
+| Backup/Restore محلی | 0.1.0 | P0 | Planned | Room، فایل نسخه‌دار و اعتبارسنجی |
+| کدینگ و موتور سند دوطرفه | 0.2.0 | P0 | Planned | Chart of Accounts |
+| دوره مالی و تراز آزمایشی | 0.2.0 | P0 | Planned | Ledger |
+| حساب‌ها و صندوق | 0.3.0 | P0 | Planned | Ledger |
+| طرف‌حساب | 0.3.0 | P0 | Planned | Book |
+| درآمد، هزینه و انتقال | 0.3.0 | P0 | Planned | Financial Accounts و Ledger |
+| بدهی، طلب و تسویه جزئی | 0.3.0 | P0 | Planned | Party و Ledger |
+| داشبورد و گزارش پایه | 0.3.0 | P0 | Planned | Ledger و Transactions |
 | چک و راس‌گیری | 0.4.0 | P1 | Planned | Accounts و Parties |
 | تقویم و یادآور | 0.4.0 | P1 | Planned | Dates و WorkManager |
 | وام و اقساط | 0.5.0 | P1 | Planned | Ledger و Reminder |
@@ -26,14 +30,11 @@
 | گزارش پیشرفته و اهداف | 0.7.0 | P2 | Planned | Ledger و Reports |
 | OCR و ثبت سریع | 0.8.0 | P2 | Planned | Files و Review |
 | دستیار هوشمند و ویجت | 0.8.0 | P2 | Planned | Data و Android |
-| حساب آنلاین و Sync شخصی | 0.9.0 یا بعدتر | P2 | موکول‌شده | Backend و Passkey |
+| حساب آنلاین و Sync شخصی | 0.9.0 یا بعدتر | P2 | Deferred | Backend و Passkey |
 | OTP پیامکی/ایمیلی | نامشخص | P2 | Deferred | تصمیم مستقل و زیرساخت ارسال؛ فعلاً وجود ندارد |
 
-## وضعیت‌ها
-Discovery، Planned، In progress، Implemented، Tested، Blocked، Deferred، Released.
-
-## قواعد
-- فقط پس از تأیید Blueprint، وضعیت قابلیت‌های MVP به Planned تبدیل شود.
-- Implemented فقط پس از تکمیل کد ثبت شود.
-- Tested فقط پس از اجرای واقعی تست ثبت شود.
-- Released فقط پس از انتشار Tag/Release ثبت شود.
+## قواعد وضعیت
+- In progress: کد در شاخه توسعه ثبت شده اما معیار پذیرش کامل نیست.
+- Implemented: کد قابلیت کامل شده است.
+- Tested: تست واقعی موفق اجرا شده است.
+- Released: Tag/Release منتشر شده است.

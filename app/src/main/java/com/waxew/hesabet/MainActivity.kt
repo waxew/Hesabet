@@ -1,0 +1,34 @@
+package com.waxew.hesabet
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.lifecycle.ViewModelProvider
+import com.waxew.hesabet.ui.home.HomeScreen
+import com.waxew.hesabet.ui.home.HomeViewModel
+import com.waxew.hesabet.ui.theme.HesabetTheme
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        val app = application as HesabetApplication
+        val viewModel = ViewModelProvider(
+            this,
+            HomeViewModel.Factory(app.bookRepository)
+        )[HomeViewModel::class.java]
+
+        setContent {
+            HesabetTheme {
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides LayoutDirection.Rtl
+                ) {
+                    HomeScreen(viewModel)
+                }
+            }
+        }
+    }
+}
