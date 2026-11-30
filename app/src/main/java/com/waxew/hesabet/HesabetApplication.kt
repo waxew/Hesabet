@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.room.Room
 import com.waxew.hesabet.data.local.HesabetDatabase
 import com.waxew.hesabet.data.repository.BookRepository
+import com.waxew.hesabet.data.repository.FinancialReportRepository
 import com.waxew.hesabet.data.repository.LedgerRepository
 import com.waxew.hesabet.data.repository.ObligationRepository
 import com.waxew.hesabet.data.repository.PartyRepository
@@ -44,6 +45,10 @@ class HesabetApplication : Application() {
             partyDao = database.partyDao(),
             partyRoleDao = database.partyRoleDao()
         )
+    }
+
+    val financialReportRepository: FinancialReportRepository by lazy {
+        FinancialReportRepository(database.financialReportDao())
     }
 
     val obligationRepository: ObligationRepository by lazy {

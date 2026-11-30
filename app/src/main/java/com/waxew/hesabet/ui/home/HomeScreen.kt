@@ -71,6 +71,8 @@ import com.waxew.hesabet.ui.ledger.LedgerViewModel
 import com.waxew.hesabet.ui.obligations.ObligationViewModel
 import com.waxew.hesabet.ui.parties.PartiesScreen
 import com.waxew.hesabet.ui.parties.PartyViewModel
+import com.waxew.hesabet.ui.reports.FinancialReportsScreen
+import com.waxew.hesabet.ui.reports.FinancialReportsViewModel
 import com.waxew.hesabet.ui.theme.HesabetGreen
 import com.waxew.hesabet.ui.theme.HesabetGreenDark
 import com.waxew.hesabet.ui.theme.HesabetMint
@@ -88,6 +90,7 @@ private enum class MainTab(val title: String, val glyph: String) {
     ACCOUNTS("حساب‌ها", "▤"),
     TRANSACTIONS("تراکنش‌ها", "↔"),
     PARTIES("اشخاص", "♙"),
+    REPORTS("گزارش‌ها", "▥"),
     BOOKS("دفترها", "▦")
 }
 
@@ -97,12 +100,14 @@ fun HomeScreen(
     bookViewModel: HomeViewModel,
     ledgerViewModel: LedgerViewModel,
     partyViewModel: PartyViewModel,
-    obligationViewModel: ObligationViewModel
+    obligationViewModel: ObligationViewModel,
+    financialReportsViewModel: FinancialReportsViewModel
 ) {
     val bookState by bookViewModel.uiState.collectAsState()
     val ledgerState by ledgerViewModel.uiState.collectAsState()
     val partyState by partyViewModel.uiState.collectAsState()
     val obligationState by obligationViewModel.uiState.collectAsState()
+    val reportState by financialReportsViewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     var selectedTab by remember { mutableStateOf(MainTab.HOME) }
     var entryType by remember { mutableStateOf<FinancialEntryType?>(null) }
@@ -143,6 +148,13 @@ fun HomeScreen(
         obligationState.message?.let {
             snackbarHostState.showSnackbar(it)
             obligationViewModel.clearMessage()
+        }
+    }
+
+    LaunchedEffect(reportState.message) {
+        reportState.message?.let {
+            snackbarHostState.showSnackbar(it)
+            financialReportsViewModel.clearMessage()
         }
     }
 
@@ -213,6 +225,14 @@ fun HomeScreen(
                 viewModel = partyViewModel,
                 obligationViewModel = obligationViewModel,
                 cashAccounts = ledgerState.accounts.filter { it.code in CASH_ACCOUNT_CODES },
+                modifier = Modifier.padding(contentPadding)
+            )
+
+            MainTab.REPORTS -> FinancialReportsScreen(
+                book = selectedBook,
+                accounts = ledgerState.accounts,
+                parties = partyState.parties,
+                viewModel = financialReportsViewModel,
                 modifier = Modifier.padding(contentPadding)
             )
 

@@ -32,6 +32,7 @@ abstract class HesabetDatabase : RoomDatabase() {
     abstract fun journalEntryPartyDao(): JournalEntryPartyDao
     abstract fun obligationDao(): ObligationDao
     abstract fun settlementDao(): SettlementDao
+    abstract fun financialReportDao(): FinancialReportDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {

@@ -12,6 +12,7 @@ import com.waxew.hesabet.ui.home.HomeViewModel
 import com.waxew.hesabet.ui.ledger.LedgerViewModel
 import com.waxew.hesabet.ui.obligations.ObligationViewModel
 import com.waxew.hesabet.ui.parties.PartyViewModel
+import com.waxew.hesabet.ui.reports.FinancialReportsViewModel
 import com.waxew.hesabet.ui.theme.HesabetTheme
 
 class MainActivity : ComponentActivity() {
@@ -35,6 +36,10 @@ class MainActivity : ComponentActivity() {
             this,
             ObligationViewModel.Factory(app.obligationRepository)
         )[ObligationViewModel::class.java]
+        val financialReportsViewModel = ViewModelProvider(
+            this,
+            FinancialReportsViewModel.Factory(app.financialReportRepository)
+        )[FinancialReportsViewModel::class.java]
 
         setContent {
             HesabetTheme {
@@ -45,7 +50,8 @@ class MainActivity : ComponentActivity() {
                         bookViewModel = bookViewModel,
                         ledgerViewModel = ledgerViewModel,
                         partyViewModel = partyViewModel,
-                        obligationViewModel = obligationViewModel
+                        obligationViewModel = obligationViewModel,
+                        financialReportsViewModel = financialReportsViewModel
                     )
                 }
             }
