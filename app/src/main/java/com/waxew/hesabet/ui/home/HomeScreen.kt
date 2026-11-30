@@ -278,10 +278,10 @@ private fun DashboardScreen(
     val assetTotal = ledgerState.accounts
         .filter { it.code in CASH_ACCOUNT_CODES }
         .sumOf { it.balance }
-    val incomeTotal = ledgerState.entries
+    val cashReceivedTotal = ledgerState.entries
         .filter { it.kindCode == FinancialEntryType.INCOME.code }
         .sumOf { it.amount }
-    val expenseTotal = ledgerState.entries
+    val cashPaidTotal = ledgerState.entries
         .filter { it.kindCode == FinancialEntryType.EXPENSE.code }
         .sumOf { it.amount }
 
@@ -309,15 +309,15 @@ private fun DashboardScreen(
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 MetricCard(
-                    title = "درآمد نقدی",
-                    amount = incomeTotal,
+                    title = "دریافت نقدی",
+                    amount = cashReceivedTotal,
                     moneyUnit = selectedBook.baseMoneyUnit,
                     accent = HesabetGreen,
                     modifier = Modifier.weight(1f)
                 )
                 MetricCard(
-                    title = "هزینه نقدی",
-                    amount = expenseTotal,
+                    title = "پرداخت نقدی",
+                    amount = cashPaidTotal,
                     moneyUnit = selectedBook.baseMoneyUnit,
                     accent = HesabetRed,
                     modifier = Modifier.weight(1f)

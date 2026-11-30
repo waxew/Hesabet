@@ -109,6 +109,16 @@ class ObligationRepository(
             val counterAccount = accountDao.findByCode(bookId, counterAccountCode)
                 ?: return@withTransaction CreateObligationResult.Rejected(ObligationCreationError.ACCOUNT_SETUP_FAILED)
 
+            val expectedControlType = if (type == ObligationType.RECEIVABLE) "ASSET" else "LIABILITY"
+            val expectedCounterType = if (type == ObligationType.RECEIVABLE) "INCOME" else "EXPENSE"
+            if (controlAccount.typeCode != expectedControlType ||
+                counterAccount.typeCode != expectedCounterType
+            ) {
+                return@withTransaction CreateObligationResult.Rejected(
+                    ObligationCreationError.ACCOUNT_SETUP_FAILED
+                )
+            }
+
             val lines = if (type == ObligationType.RECEIVABLE) {
                 listOf(
                     JournalLineDraft(controlAccount.accountId, draft.amount, 0L),
@@ -185,7 +195,7 @@ class ObligationRepository(
 
             val cashAccount = accountDao.findById(bookId, draft.accountId)
                 ?: return@withTransaction SettleObligationResult.Rejected(SettlementError.ACCOUNT_NOT_FOUND)
-            if (cashAccount.code !in CASH_ACCOUNT_CODES) {
+            if (cashAccount.typeCode != "ASSET" || cashAccount.code !in CASH_ACCOUNT_CODES) {
                 return@withTransaction SettleObligationResult.Rejected(SettlementError.INVALID_ACCOUNT_TYPE)
             }
 
@@ -198,6 +208,10 @@ class ObligationRepository(
             val controlCode = if (type == ObligationType.RECEIVABLE) "1101" else "2001"
             val controlAccount = accountDao.findByCode(bookId, controlCode)
                 ?: return@withTransaction SettleObligationResult.Rejected(SettlementError.ACCOUNT_NOT_FOUND)
+            val expectedControlType = if (type == ObligationType.RECEIVABLE) "ASSET" else "LIABILITY"
+            if (controlAccount.typeCode != expectedControlType) {
+                return@withTransaction SettleObligationResult.Rejected(SettlementError.ACCOUNT_NOT_FOUND)
+            }
 
             val lines = if (type == ObligationType.RECEIVABLE) {
                 listOf(
