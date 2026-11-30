@@ -1179,6 +1179,7 @@ private fun TransactionDialog(
                                         FinancialEntryType.EXPENSE -> "پرداخت"
                                         FinancialEntryType.TRANSFER -> "انتقال"
                                         FinancialEntryType.OPENING -> "موجودی اولیه"
+                                        else -> item.title
                                     }
                                 )
                             }
@@ -1197,6 +1198,7 @@ private fun TransactionDialog(
                                 FinancialEntryType.EXPENSE -> "مثلاً خرید لوازم"
                                 FinancialEntryType.TRANSFER -> "مثلاً انتقال به بانک"
                                 FinancialEntryType.OPENING -> "مثلاً موجودی ابتدای کار"
+                                else -> "عنوان طلب یا بدهی"
                             }
                         )
                     },
