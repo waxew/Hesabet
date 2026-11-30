@@ -13,11 +13,18 @@ import androidx.room.PrimaryKey
             parentColumns = ["bookId"],
             childColumns = ["bookId"],
             onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = AccountEntity::class,
+            parentColumns = ["accountId"],
+            childColumns = ["parentAccountId"],
+            onDelete = ForeignKey.RESTRICT
         )
     ],
     indices = [
         Index(value = ["bookId"]),
-        Index(value = ["bookId", "code"], unique = true)
+        Index(value = ["bookId", "code"], unique = true),
+        Index(value = ["parentAccountId"])
     ]
 )
 data class AccountEntity(
@@ -29,7 +36,9 @@ data class AccountEntity(
     val normalBalance: String,
     val sortOrder: Int,
     val isSystem: Boolean = true,
-    val isArchived: Boolean = false
+    val isArchived: Boolean = false,
+    val parentAccountId: String? = null,
+    val allowPosting: Boolean = true
 )
 
 data class AccountBalanceRow(
@@ -42,7 +51,9 @@ data class AccountBalanceRow(
     val sortOrder: Int,
     val isSystem: Boolean,
     val totalDebit: Long,
-    val totalCredit: Long
+    val totalCredit: Long,
+    val parentAccountId: String? = null,
+    val allowPosting: Boolean = true
 ) {
     val balance: Long
         get() = if (normalBalance == "DEBIT") {

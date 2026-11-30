@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -20,6 +21,8 @@ interface AccountDao {
             a.normalBalance AS normalBalance,
             a.sortOrder AS sortOrder,
             a.isSystem AS isSystem,
+            a.parentAccountId AS parentAccountId,
+            a.allowPosting AS allowPosting,
             COALESCE(SUM(
                 CASE WHEN e.entryId IS NOT NULL THEN l.debitAmount ELSE 0 END
             ), 0) AS totalDebit,
@@ -33,7 +36,10 @@ interface AccountDao {
         WHERE a.bookId = :bookId
           AND a.isArchived = 0
         GROUP BY a.accountId
-        ORDER BY a.sortOrder ASC
+        ORDER BY
+            CASE WHEN a.parentAccountId IS NULL THEN 0 ELSE 1 END,
+            a.sortOrder ASC,
+            a.code ASC
         """
     )
     fun observeBalances(bookId: String): Flow<List<AccountBalanceRow>>
@@ -56,6 +62,55 @@ interface AccountDao {
     )
     suspend fun findByCode(bookId: String, code: String): AccountEntity?
 
+    @Query(
+        """
+        SELECT COUNT(*) FROM accounts
+        WHERE bookId = :bookId AND parentAccountId = :parentAccountId AND isArchived = 0
+        """
+    )
+    suspend fun countChildren(bookId: String, parentAccountId: String): Int
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM journal_lines
+        WHERE accountId = :accountId
+        """
+    )
+    suspend fun countJournalLines(accountId: String): Int
+
+    @Query(
+        """
+        SELECT COALESCE(SUM(debitAmount - creditAmount), 0)
+        FROM journal_lines
+        WHERE accountId = :accountId
+        """
+    )
+    suspend fun netDebitMinusCredit(accountId: String): Long
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAll(accounts: List<AccountEntity>)
+
+    @Insert
+    suspend fun insert(account: AccountEntity)
+
+    @Update
+    suspend fun update(account: AccountEntity)
+
+    @Query(
+        """
+        UPDATE accounts
+        SET isArchived = 1
+        WHERE bookId = :bookId AND accountId = :accountId AND isSystem = 0 AND isArchived = 0
+        """
+    )
+    suspend fun archive(bookId: String, accountId: String): Int
+
+    @Query(
+        """
+        UPDATE accounts
+        SET isArchived = 0
+        WHERE bookId = :bookId AND accountId = :accountId AND isSystem = 0 AND isArchived = 1
+        """
+    )
+    suspend fun restore(bookId: String, accountId: String): Int
 }
