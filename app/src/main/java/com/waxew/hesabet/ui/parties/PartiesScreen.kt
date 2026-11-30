@@ -269,7 +269,7 @@ private fun PartyCard(summary: PartySummaryRow, onClick: () -> Unit) {
 
 @Composable
 private fun EmptyPartiesState(title: String, subtitle: String, onCreate: (() -> Unit)?) {
-    Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().heightIn(min = 180.dp), contentAlignment = Alignment.Center) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(9.dp)
