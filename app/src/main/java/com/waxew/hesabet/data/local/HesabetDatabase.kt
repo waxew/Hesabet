@@ -153,6 +153,10 @@ abstract class HesabetDatabase : RoomDatabase() {
                 database.execSQL(
                     "ALTER TABLE accounts ADD COLUMN isCashAccount INTEGER NOT NULL DEFAULT 0"
                 )
+                // حساب‌های نقدی پیش‌فرض کاربران قدیمی باید پس از ارتقا همچنان قابل استفاده بمانند.
+                database.execSQL(
+                    "UPDATE accounts SET isCashAccount = 1 WHERE typeCode = 'ASSET' AND code IN ('1001', '1002', '1003')"
+                )
                 database.execSQL(
                     "CREATE INDEX IF NOT EXISTS index_accounts_parentAccountId ON accounts(parentAccountId)"
                 )
