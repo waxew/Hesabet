@@ -19,6 +19,7 @@
 - چنددفتره و چندکاربره.
 - Local-First؛ سرور و Sync برای آینده.
 - ایران، فارسی، RTL و تقویم شمسی.
+- حداقل Android 11 / API 30.
 - قابلیت‌ها در نسخه‌های مختلف عرضه می‌شوند.
 - مستندات و کامنت توضیحی فارسی؛ شناسه‌های فنی انگلیسی.
 
@@ -26,7 +27,7 @@
 AGENTS.md، docs/PROJECT_BRIEF.md، docs/PROJECT_BLUEPRINT.md، docs/INTERVIEW_RECORD.md، docs/FEATURE_CATALOG.md، docs/ARCHITECTURE.md، docs/ACCOUNTING_RULES.md، docs/RELEASE_STRATEGY.md.
 
 ## پرسش‌های نزدیک
-1. حداقل Android و تبلت.
+1. پشتیبانی تبلت.
 2. دفتر محلی بدون ثبت‌نام یا ورود اجباری.
 3. نقش‌ها و مجوزها.
 4. مبنای نقدی/تعهدی و استانداردها.
@@ -34,4 +35,4 @@ AGENTS.md، docs/PROJECT_BRIEF.md، docs/PROJECT_BLUEPRINT.md، docs/INTERVIEW_R
 6. Stack و مدل درآمدی.
 
 ## گام بعدی
-ادامه مصاحبه درباره دستگاه‌ها، ورود و نقش‌ها. پاسخ‌ها را در INTERVIEW_RECORD.md ثبت و تصمیم قطعی را در DECISIONS.md اضافه کنید.
+ادامه مصاحبه درباره پشتیبانی تبلت، ورود و نقش‌های کاربران. پاسخ‌ها را در INTERVIEW_RECORD.md ثبت و در صورت ایجاد تصمیم قطعی، DECISIONS.md را به‌روز کنید.
