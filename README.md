@@ -73,8 +73,8 @@ Windows: \`gradlew.bat :app:assembleDebug\`
 
 ## CI نسخه 0.5.0
 
-Run 46425352563 موفق است:
-https://github.com/waxew/Hesabet/actions/runs/46425352563
+Run 46454735259 موفق است:
+https://github.com/waxew/Hesabet/actions/runs/46454735259
 
 Lint، Unit Tests، assembleDebug و بارگذاری Artifact موفق شدند. Artifact آزمایشی با نام \`hesabet-debug-apk\` تا 2026-12-14 نگهداری می‌شود.
 

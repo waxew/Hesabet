@@ -9,9 +9,11 @@
 - نسخه آزمایشی کد: 0.5.0
 - Version Code: 6
 - آخرین Commit کد: 476c1341051797726892da75de49b0f033158dbd
+- آخرین Commit مستندات: ea5ac4aaa7f4f2676a42206abaebd8c4cdcf76f4
 - Room Schema: نسخه 5
 - حداقل Android: 11 / API 30
-- CI: Run 46425352563 — موفق
+- CI آخرین Commit مستندات: Run 46454735259 — موفق
+- CI کد نسخه 0.5.0: Run 46425352563 — موفق
 - Lint، Unit Tests، assembleDebug و بارگذاری Artifact موفق شدند.
 - Artifact آزمایشی تولید شده است.
 - نصب واقعی روی دستگاه و بررسی بصری گوشی/تبلت هنوز انجام نشده است.
@@ -75,18 +77,20 @@
 
 - فایل: hesabet-0.5.0.apk
 - Artifact: hesabet-debug-apk
-- Run: https://github.com/waxew/Hesabet/actions/runs/46425352563
+- Run: https://github.com/waxew/Hesabet/actions/runs/46454735259
+- Artifact ID: 15396430774
 - اندازه APK: 30,228,310 بایت
-- SHA-256 APK: 29f84d76f48e14d412486107fa8990f174e84b568f0b2580935030b0201fd9b7
-- SHA-256 ZIP Artifact: 0a99000be062540dda877d6b425dfdbb38ce728e35cf5201e41d01d34c4dec7f
+- SHA-256 APK: 9f889b47cb590ac07b3fb552a94a185a9fcda3a616a433222c2518e041702ef5
+- SHA-256 ZIP Artifact: 9b438832659288a13472d40caef5d089864974bacfce7dfc6755e03d9633e486
 - تاریخ انقضای Artifact: 2026-12-14
 - فایل Debug APK است؛ Release امضاشده محسوب نمی‌شود.
 
 ## وضعیت Git
 
 - main: c9d6ffcaba177c5833d64593c62e4ac98f4090ba
-- feat/chart-of-accounts: 476c1341051797726892da75de49b0f033158dbd
-- شاخه توسعه نسبت به main دارای 55 Commit جلوتر و 0 Commit عقب‌تر است.
+- feat/chart-of-accounts: ea5ac4aaa7f4f2676a42206abaebd8c4cdcf76f4
+- Commit کد نسخه 0.5.0: 476c1341051797726892da75de49b0f033158dbd
+- شاخه توسعه نسبت به main دارای 56 Commit جلوتر و 0 Commit عقب‌تر است.
 - Pull Request و Release رسمی وجود ندارد.
 - تغییرات تا زمان بازبینی در شاخه توسعه هستند و main را تغییر نداده‌اند.
 

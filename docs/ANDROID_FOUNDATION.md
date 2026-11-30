@@ -73,8 +73,10 @@
 \`app/build/outputs/apk/debug/app-debug.apk\`
 
 ## CI نسخه 0.5.0
-- Run: 46425352563
-- Commit: 476c1341051797726892da75de49b0f033158dbd
+- Run کد: 46425352563
+- Commit کد: 476c1341051797726892da75de49b0f033158dbd
+- Run آخرین مستندات: 46454735259
+- Commit مستندات: ea5ac4aaa7f4f2676a42206abaebd8c4cdcf76f4
 - نتیجه: success
 - Lint، Unit Tests، assembleDebug و بارگذاری Artifact موفق شدند.
 
