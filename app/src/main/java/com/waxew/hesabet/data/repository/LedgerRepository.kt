@@ -57,6 +57,9 @@ class LedgerRepository(
     fun observeRecentEntries(bookId: String): Flow<List<JournalEntryEntity>> =
         journalEntryDao.observeRecent(bookId)
 
+    fun observeCashFlowSummary(bookId: String): Flow<com.waxew.hesabet.data.local.CashFlowSummary> =
+        journalEntryDao.observeCashFlowSummary(bookId)
+
     suspend fun createEntry(
         bookId: String,
         type: FinancialEntryType,

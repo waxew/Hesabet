@@ -278,12 +278,8 @@ private fun DashboardScreen(
     val assetTotal = ledgerState.accounts
         .filter { it.code in CASH_ACCOUNT_CODES }
         .sumOf { it.balance }
-    val cashReceivedTotal = ledgerState.entries
-        .filter { it.kindCode == FinancialEntryType.INCOME.code }
-        .sumOf { it.amount }
-    val cashPaidTotal = ledgerState.entries
-        .filter { it.kindCode == FinancialEntryType.EXPENSE.code }
-        .sumOf { it.amount }
+    val cashReceivedTotal = ledgerState.cashFlowSummary.totalReceived
+    val cashPaidTotal = ledgerState.cashFlowSummary.totalPaid
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),

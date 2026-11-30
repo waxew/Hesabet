@@ -18,6 +18,23 @@ interface JournalEntryDao {
     )
     fun observeRecent(bookId: String): Flow<List<JournalEntryEntity>>
 
+    @Query(
+        """
+        SELECT
+            COALESCE(SUM(
+                CASE WHEN kindCode IN ('INCOME', 'RECEIVABLE_SETTLEMENT')
+                    THEN amount ELSE 0 END
+            ), 0) AS totalReceived,
+            COALESCE(SUM(
+                CASE WHEN kindCode IN ('EXPENSE', 'PAYABLE_SETTLEMENT')
+                    THEN amount ELSE 0 END
+            ), 0) AS totalPaid
+        FROM journal_entries
+        WHERE bookId = :bookId
+        """
+    )
+    fun observeCashFlowSummary(bookId: String): Flow<CashFlowSummary>
+
     @Insert
     suspend fun insert(entry: JournalEntryEntity)
 }

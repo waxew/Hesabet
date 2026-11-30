@@ -31,13 +31,20 @@ class LedgerViewModel(private val repository: LedgerRepository) : ViewModel() {
                 repository.ensureDefaultAccounts(bookId)
                 combine(
                     repository.observeAccountBalances(bookId),
-                    repository.observeRecentEntries(bookId)
-                ) { accounts, entries -> accounts to entries }
-                    .collect { (accounts, entries) ->
-                        _uiState.update {
-                            it.copy(isLoading = false, accounts = accounts, entries = entries)
-                        }
+                    repository.observeRecentEntries(bookId),
+                    repository.observeCashFlowSummary(bookId)
+                ) { accounts, entries, cashFlowSummary ->
+                    Triple(accounts, entries, cashFlowSummary)
+                }.collect { (accounts, entries, cashFlowSummary) ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            accounts = accounts,
+                            entries = entries,
+                            cashFlowSummary = cashFlowSummary
+                        )
                     }
+                }
             } catch (_: Exception) {
                 _uiState.update { it.copy(isLoading = false, message = "بارگذاری اطلاعات مالی انجام نشد.") }
             }

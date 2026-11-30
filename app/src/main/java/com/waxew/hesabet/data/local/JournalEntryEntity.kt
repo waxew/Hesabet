@@ -30,3 +30,9 @@ data class JournalEntryEntity(
     val occurredAt: Long,
     val createdAt: Long
 )
+
+
+data class CashFlowSummary(
+    val totalReceived: Long,
+    val totalPaid: Long
+)
