@@ -18,7 +18,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ObligationEntity::class,
         SettlementEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 abstract class HesabetDatabase : RoomDatabase() {
@@ -139,6 +139,20 @@ abstract class HesabetDatabase : RoomDatabase() {
                     )
                 """.trimIndent())
                 database.execSQL("CREATE INDEX IF NOT EXISTS index_journal_entry_parties_partyId ON journal_entry_parties(partyId)")
+            }
+        }
+
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "ALTER TABLE accounts ADD COLUMN parentAccountId TEXT REFERENCES accounts(accountId) ON UPDATE NO ACTION ON DELETE RESTRICT"
+                )
+                database.execSQL(
+                    "ALTER TABLE accounts ADD COLUMN allowPosting INTEGER NOT NULL DEFAULT 1"
+                )
+                database.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_accounts_parentAccountId ON accounts(parentAccountId)"
+                )
             }
         }
 

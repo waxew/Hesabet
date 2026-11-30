@@ -19,7 +19,8 @@ class HesabetApplication : Application() {
             .addMigrations(
                 HesabetDatabase.MIGRATION_1_2,
                 HesabetDatabase.MIGRATION_2_3,
-                HesabetDatabase.MIGRATION_3_4
+                HesabetDatabase.MIGRATION_3_4,
+                HesabetDatabase.MIGRATION_4_5
             )
             .build()
     }

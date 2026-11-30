@@ -105,10 +105,17 @@ class AccountManagementRepository(
                 }
             }
 
-            if (!draft.allowPosting && existing != null &&
-                accountDao.countChildren(bookId, existing.accountId) > 0
-            ) {
+            val existingChildren = existing?.let {
+                accountDao.countChildren(bookId, it.accountId)
+            } ?: 0
+            if (draft.allowPosting && existingChildren > 0) {
                 return@withTransaction SaveAccountResult.Rejected(AccountValidationError.ACCOUNT_HAS_CHILDREN)
+            }
+
+            if (existingChildren > 0 && existing?.parentAccountId != draft.parentAccountId) {
+                return@withTransaction SaveAccountResult.Rejected(
+                    AccountValidationError.MAXIMUM_HIERARCHY_DEPTH
+                )
             }
 
             val id = existing?.accountId ?: UUID.randomUUID().toString()
@@ -119,7 +126,7 @@ class AccountManagementRepository(
                 name = normalizedName,
                 typeCode = draft.typeCode,
                 normalBalance = draft.normalBalance,
-                sortOrder = existing?.sortOrder ?: nextSortOrder(bookId),
+                sortOrder = existing?.sortOrder ?: accountDao.nextSortOrder(bookId),
                 isSystem = false,
                 isArchived = false,
                 parentAccountId = draft.parentAccountId,
@@ -134,6 +141,17 @@ class AccountManagementRepository(
 
             if (parent != null && parent.allowPosting) {
                 accountDao.update(parent.copy(allowPosting = false))
+            }
+
+            if (existing?.parentAccountId != null &&
+                existing.parentAccountId != draft.parentAccountId
+            ) {
+                val previousParent = accountDao.findById(bookId, existing.parentAccountId)
+                if (previousParent != null &&
+                    accountDao.countChildren(bookId, previousParent.accountId) == 0
+                ) {
+                    accountDao.update(previousParent.copy(allowPosting = true))
+                }
             }
 
             SaveAccountResult.Saved(id)
@@ -173,9 +191,6 @@ class AccountManagementRepository(
 
     suspend fun restoreAccount(bookId: String, accountId: String): Boolean =
         accountDao.restore(bookId, accountId) > 0
-
-    private suspend fun nextSortOrder(bookId: String): Int =
-        (accountDao.observeBalances(bookId).let { 0 }) // ترتیب پیش‌فرض در نسخه بعدی از DAO اختصاصی خوانده می‌شود.
 
     private fun normalizeDigits(value: String): String = buildString {
         value.forEach { char ->

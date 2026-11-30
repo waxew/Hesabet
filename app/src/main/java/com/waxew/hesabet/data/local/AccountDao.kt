@@ -70,6 +70,9 @@ interface AccountDao {
     )
     suspend fun countChildren(bookId: String, parentAccountId: String): Int
 
+    @Query("SELECT COALESCE(MAX(sortOrder), 0) + 10 FROM accounts WHERE bookId = :bookId")
+    suspend fun nextSortOrder(bookId: String): Int
+
     @Query(
         """
         SELECT COUNT(*) FROM journal_lines
