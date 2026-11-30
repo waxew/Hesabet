@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.ViewModelProvider
 import com.waxew.hesabet.ui.home.HomeScreen
 import com.waxew.hesabet.ui.home.HomeViewModel
+import com.waxew.hesabet.ui.ledger.LedgerViewModel
 import com.waxew.hesabet.ui.theme.HesabetTheme
 
 class MainActivity : ComponentActivity() {
@@ -16,17 +17,24 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         val app = application as HesabetApplication
-        val viewModel = ViewModelProvider(
+        val bookViewModel = ViewModelProvider(
             this,
             HomeViewModel.Factory(app.bookRepository)
         )[HomeViewModel::class.java]
+        val ledgerViewModel = ViewModelProvider(
+            this,
+            LedgerViewModel.Factory(app.ledgerRepository)
+        )[LedgerViewModel::class.java]
 
         setContent {
             HesabetTheme {
                 CompositionLocalProvider(
                     LocalLayoutDirection provides LayoutDirection.Rtl
                 ) {
-                    HomeScreen(viewModel)
+                    HomeScreen(
+                        bookViewModel = bookViewModel,
+                        ledgerViewModel = ledgerViewModel
+                    )
                 }
             }
         }
