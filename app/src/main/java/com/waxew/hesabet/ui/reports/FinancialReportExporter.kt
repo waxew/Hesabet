@@ -115,9 +115,9 @@ object FinancialReportExporter {
                 text.length,
                 0,
                 text.length,
-                true,
                 pageWidth - margin,
                 y,
+                true,
                 paint
             )
             y += paint.textSize * 1.8f

@@ -1,48 +1,33 @@
 # وضعیت قابلیت‌ها
 
-> وضعیت واقعی کد و تست‌ها جدا از هم گزارش می‌شود. Build موفق به‌تنهایی به معنی تست نصب واقعی نیست.
-
 | قابلیت | نسخه | اولویت | وضعیت | وابستگی |
 |---|---|---|---|---|
-| ساختار Native Android و چند دفتر | 0.1.0 | P0 | CI موفق؛ تست دستگاه باقی است | Room و Book |
+| چند دفتر محلی و رابط فارسی | 0.1.x | P0 | CI موفق؛ تست دستگاه باقی است | Room و Book |
 | قفل PIN و زیست‌سنجی | 0.1.x | P0 | Planned | Android Keystore |
 | Backup/Restore محلی | 0.1.x | P0 | Planned | Room و فایل نسخه‌دار |
-| حساب‌های پایه و مانده‌گیری | 0.2.0 | P0 | Tested (CI) | Account و JournalLine |
-| دریافت، پرداخت و انتقال | 0.2.0 | P0 | Tested (CI) | LedgerRepository |
-| داشبورد و صفحات مالی پایه | 0.2.0 | P0 | Tested (CI) | Book و Ledger |
-| مدیریت طرف‌حساب و پرونده مالی | 0.3.0 | P0 | Tested (CI) | Party و JournalEntryParty |
-| اتصال شخص به دریافت/پرداخت | 0.3.0 | P0 | Tested (CI) | LedgerRepository |
-| ثبت طلب و بدهی با سررسید | 0.3.1 | P0 | Tested (CI) | Party، Account و Obligation |
-| تسویه کامل و جزئی | 0.3.1 | P0 | Tested (CI) | Settlement و JournalEntry |
-| کنترل مانده و جلوگیری از تسویه بیش از مانده | 0.3.1 | P0 | Tested (CI) | ObligationRepository |
-| تفکیک موجودی نقدی از مطالبات و بدهی‌ها | 0.3.1 | P0 | Tested (CI) | Account و CashFlowSummary |
-| گزارش پایه و تراز آزمایشی | بعدی | P0 | Planned | Ledger |
+| دفترکل و داشبورد | 0.2.0 | P0 | Tested (CI) | Account و JournalLine |
+| طرف‌حساب‌ها | 0.3.0 | P0 | Tested (CI) | Party و JournalEntryParty |
+| طلب، بدهی و تسویه | 0.3.1 | P0 | Tested (CI) | Obligation و Settlement |
+| تراز آزمایشی | 0.4.0 | P0 | In progress | Ledger و Account |
+| گزارش درآمد و هزینه | 0.4.0 | P0 | In progress | Ledger و Account |
+| گردش حساب و مانده جاری | 0.4.0 | P0 | In progress | JournalLine و Account |
+| فیلتر تاریخ و طرف‌حساب | 0.4.0 | P0 | In progress | Report DAO |
+| خروجی PDF و CSV | 0.4.0 | P1 | In progress | Android FileProvider |
 | کدینگ قابل ویرایش و دوره مالی | بعدی | P0 | Planned | Chart of Accounts و FiscalPeriod |
-| چک و راس‌گیری | 0.4.x | P1 | Planned | Accounts و Parties |
-| تقویم و یادآور | 0.4.x | P1 | Planned | Dates و WorkManager |
-| وام و اقساط | 0.5.x | P1 | Planned | Ledger و Reminder |
-| خرید، فروش و فاکتور | 0.5.x | P1 | Planned | Party و Accounts |
-| کالا و انبار | 0.6.x | P2 | Planned | Invoice و Inventory |
-| پروژه و بودجه | 0.6.x | P2 | Planned | Transactions |
-| گزارش پیشرفته و اهداف | 0.7.x | P2 | Planned | Ledger و Reports |
-| OCR، ثبت سریع، دستیار و ویجت | 0.8.x | P2 | Planned | Data و Android |
-| حساب آنلاین و Sync شخصی | 0.9.x یا بعدتر | P2 | Deferred | Backend و Passkey |
+| چک و راس‌گیری و یادآور | 0.5.x | P1 | Planned | Accounts و Parties |
+| وام، اقساط، خرید و فروش | 0.6.x | P1 | Planned | Ledger و Party |
+| کالا، انبار، پروژه و بودجه | 0.7.x | P2 | Planned | Invoice و Transactions |
+| تحلیل، دارایی و اهداف | 0.8.x | P2 | Planned | Ledger و Reports |
+| OCR، دستیار و ویجت | 0.9.x | P2 | Planned | Data و Android |
+| Backend و Sync شخصی اختیاری | 1.1.x یا بعدتر | P2 | Deferred | Backend و Passkey |
 
-## CI نسخه 0.3.1
-
-- Run: 46416138904
-- نتیجه: success
-- Lint: success
-- Unit Tests: success
-- assembleDebug: success
-- بارگذاری Artifact: success
-- تست نصب واقعی روی Android 11 و آزمون گوشی/تبلت هنوز انجام نشده است.
+## وضعیت CI
+- نسخه 0.3.1: Run 46416138904 موفق.
+- نسخه 0.4.0: CI در حال رفع خطای کامپایل خروجی PDF است؛ هنوز تأیید نشده است.
 
 ## قواعد وضعیت
-
-- Planned: هنوز پیاده‌سازی نشده است.
-- In progress: کد در شاخه توسعه ثبت شده اما معیار پذیرش کامل نیست.
-- Implemented: پیاده‌سازی انجام شده ولی آزمون مرتبط کامل نیست.
-- Tested (CI): بررسی‌های خودکار تعریف‌شده موفق بوده‌اند.
-- Device-tested: روی دستگاه واقعی آزموده شده است.
-- Released: Tag/Release پایدار منتشر شده است.
+- Planned: پیاده‌سازی نشده.
+- In progress: کد در شاخه توسعه است.
+- Tested (CI): تست‌های خودکار موفق.
+- Device-tested: روی دستگاه واقعی آزموده شده.
+- Released: Tag/Release پایدار منتشر شده.
